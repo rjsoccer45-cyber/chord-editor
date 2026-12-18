@@ -148,7 +148,7 @@ main[hidden]{display:none}
 <label>Singer / artist<select id="fs"></select></label>
 <label>Tuig<select id="fy"></select></label>
 <label>Bulan<select id="fm"></select></label>
-<label>Han-ay<select id="so"><option value="new">Bag-ong bulan una (nagsunod ang petsa)</option><option value="old">Pinakadaan nga petsa una</option><option value="t">Titulo A\u2013Z</option></select></label>
+<label>Han-ay<select id="so"><option value="new">Bag-ong tuig una (January → December)</option><option value="old">Pinakadaan nga petsa una</option><option value="t">Titulo A\u2013Z</option></select></label>
 <button class="btn alt" id="lreset">I-reset ang pangita</button>
 </div>
 <div class="bar">
@@ -716,7 +716,7 @@ function results(){
  out.sort((a,b)=>{const da=a.r.date||'',db=b.r.date||'';
   if(so==='t')return(a.r.title||'').localeCompare(b.r.title||'');
   if(so==='old')return da.localeCompare(db)||a.r.id-b.r.id;
-  return db.slice(0,7).localeCompare(da.slice(0,7))||da.localeCompare(db)||a.r.id-b.r.id});
+  return db.slice(0,4).localeCompare(da.slice(0,4))||da.localeCompare(db)||a.r.id-b.r.id});
  return out}
 function snippet(s,q){ // ipakita kung asa sa sulod sa kanta ang nakit-an
  const hit=q.filter(t=>!norm(s.title+' '+s.artist).includes(t));if(!hit.length)return '';
