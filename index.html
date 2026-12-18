@@ -56,6 +56,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
 <div class="cap"><a href="#" id="sall">Pili tanan</a> · <a href="#" id="snone">Wala</a></div><div class="cap" id="selinfo"></div>
 <button class="btn" id="new">+ Bag-ong kanta</button>
 <button class="btn alt" id="imp">Mag-attach og Word / PDF / Larawan</button>
+<label class="cap" style="display:flex;gap:6px;align-items:center;margin:0 0 8px"><input type="checkbox" id="cropsb" checked> Putlon ang status bar sa screenshot</label>
 <button class="btn alt" id="clrsel">Papas ang napili</button>
 <button class="btn alt" id="clrall">Papas tanan nga kanta</button>
 <input type="file" id="file" accept=".docx,.pdf,.txt,.jpg,.jpeg,.png,.webp,image/*" multiple hidden>
@@ -233,7 +234,7 @@ $('xw').onclick=async()=>{say('Naghimo og Word file…');try{
  await saveFile(fname('docx'),await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}catch(e){say('Wala ma-himo ang Word file: '+e.message)}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(transpose($('ed').value,shift));$('msg').textContent='Na-copy na.'}catch(e){$('ed').select();$('msg').textContent='Dili ma-copy awtomatik; pilia ug i-copy kamo.'}};
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{for(const f of e.target.files){try{await importFile(f)}catch(err){say('Dili mabasa ang '+f.name+' ('+err.message+')')}}e.target.value=''};
+$('file').onchange=async e=>{const fl=Array.from(e.target.files);for(const f of fl){try{await importFile(f)}catch(err){say('Dili mabasa ang '+f.name+' ('+err.message+')')}}e.target.value=''};
 const HDR=/^\s*(Jesus.{0,3}\s*Love Fellowship(\s*[\u2014\u2013-]\s*Chord Chart)?|Chord Chart\b.*|Petsa:.*)\s*$|\bJesus.{0,3}\s*Love Fellowship\b|Chord Editor and Translator|Petsa:\s*\w+ \d+, \d{4}/i;
 function cleanSpacing(t){return t.split('\n').map(l=>{l=l.replace(/\s+$/,'');if(isChordLine(l)&&!/\|/.test(l))return l;const ind=l.match(/^\s*/)[0];return ind+l.slice(ind.length).replace(/(\S)[ \t\u00a0]{2,}(?=\S)/g,'$1 ')}).join('\n')}
 function tidy(lines,fallback){lines=lines.filter(l=>!HDR.test(l)).map(l=>l.replace(/^(\s*Time(?:\s*Signature)?)\s*:\s*(\d+)\s*\/\s*(\d+)/i,'Time Signature: $2/$3').replace(/(key of)\s{2,}/i,'$1 ').replace(/\s+$/,'')).filter((l,i,a)=>!(l===''&&a[i-1]===''));
@@ -281,14 +282,21 @@ function prepImage(f){return new Promise((res,rej)=>{const u=URL.createObjectURL
   c.toBlob(b=>b?res(b):rej(new Error('dili ma-convert ang larawan')),'image/jpeg',.9)};
  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('dili mabasa ang larawan'))};im.src=u})}
 function prepCanvas(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{const sc=Math.max(1,Math.min(4,2400/im.width)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
-  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+ im.onload=()=>{const cb=$('cropsb'),crop=!!(cb&&cb.checked)&&im.height/im.width>1.7,sy=crop?im.height*.08:0,sh=crop?im.height*.86:im.height;
+  const sc=Math.max(1,Math.min(4,2400/im.width)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(sh*sc);
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,sy,im.width,sh,0,0,c.width,c.height);
   const d=g.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){let v=.3*p[i]+.59*p[i+1]+.11*p[i+2];v=v<150?Math.max(0,v-50):Math.min(255,v+70);p[i]=p[i+1]=p[i+2]=v}
   g.putImageData(d,0,0);URL.revokeObjectURL(u);res(c)};
  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('dili mabasa ang larawan'))};im.src=u})}
 // Pag-ayo sa komon nga sayop sa OCR sa chord lines (# nabasa nga H/E/k/R, gagmay nga letra)
 function fixOcrChords(l){if(!/[\/|]/.test(l)||(l.match(/[\/|]/g)||[]).length<3)return l;
  return l.split(/([\s|:\/\]\[]+)/).map(t=>/^[A-G][HhkKRE]$/.test(t)?t[0]+'#':/^[a-g](#|b)?(m|maj|min|sus|add|\d)*$/.test(t)?t[0].toUpperCase()+t.slice(1):t).join('')}
+function fixTok(t){if(FULL.test(t)||!/^[A-Ga-g]/.test(t)||t.length>4)return t;
+ const a=t[0].toUpperCase(),r=t.slice(1),c=[a+r,a+r.replace(/[lI1|!]+$/,''),a+r.replace(/[HhkKR]$/,'#')];
+ if(t.length===2&&t[0].toLowerCase()===t[1].toLowerCase())c.push(a);
+ return c.find(x=>FULL.test(x))||t}
+function fixShortChordLine(l){const T=l.trim().split(/\s+/);if(T.length<2||T.some(x=>x.length>4))return l;
+ const ok=T.filter(x=>FULL.test(x)).length;if(ok<2||ok/T.length<.5)return l;return l.replace(/\S+/g,fixTok)}
 async function readImageOCR(f,base){
  if(!navigator.onLine)throw new Error('kinahanglan og internet ang pagbasa sa larawan; offline ka karon');
  if(typeof Tesseract==='undefined')await loadScript('https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js');
@@ -299,8 +307,9 @@ async function readImageOCR(f,base){
   const raw=(data.lines&&data.lines.length)?data.lines.map(l=>({t:ocrFix(l.text.replace(/\n$/,'')),c:l.confidence})):data.text.split(/\r?\n/).map(t=>({t:ocrFix(t),c:100}));
   const kept=[],dropped=[];
   const suspect=[];
-  raw.forEach(o=>{const t=fixOcrChords(o.t);if(!t.trim())return;
-   if(lab(t)||isChordLine(t)||/^\s*\(.+\)\s*$/.test(t)){kept.push(t);return}
+  raw.forEach(o=>{const t=fixShortChordLine(fixOcrChords(o.t));if(!t.trim())return;
+   if(/songsterr|\.com|https?:|www\./i.test(t)){dropped.push(t.trim());return}
+   if(lab(t)||isChordLine(t)||(/^\s*\(.+\)\s*$/.test(t)&&!/[\/@]/.test(t))){kept.push(t);return}
    if((t.match(/[\/|]/g)||[]).length>=4&&/^\s*[A-G]/.test(t)){kept.push(t);suspect.push(t.trim());return}
    if(wordy(t)&&o.c>=60)kept.push(t);else dropped.push(t.trim())});
   const r=tidy(kept,base);r.dropped=dropped;r.suspect=suspect;return r}finally{await w.terminate()}}
@@ -327,7 +336,7 @@ function chordsOnly(L){
  let n=0,d=4;const TM=/^\s*Time(?:\s*signature)?\s*:\s*(\d+)\s*\/\s*(\d+)/i,tm=L.map(l=>l.match(TM)).find(Boolean),v=$('ts').value;
  if(v==='auto'){if(tm){n=+tm[1];d=+tm[2]}}else if(v){[n,d]=v.split('/').map(Number)}
  const beats=n>1?' '+Array(n-1).fill('/').join(' '):'',cell=c=>n?c+beats:c;
- let seen=false,first=-1,pend=[];const out=[];
+ let seen=false,first=-1,pend=[],pre=0;const out=[];
  const push=cs=>{for(let i=0;i<cs.length;i+=4)out.push({r:cs.slice(i,i+4).map(cell)})};
  const mark=()=>{if(first<0)first=out.length};
  const flush=()=>{if(pend.length){mark();push(pend);pend=[]}};
@@ -337,7 +346,7 @@ function chordsOnly(L){
    if(c.length===1){pend.push(c[0]);return}
    flush();mark();if(c.length<=6)out.push({r:c.map(cell)});else push(c);return}
   if(sec){flush();if(seen&&out.length&&out[out.length-1]!=='')out.push('');mark();seen=true;out.push(l);return}
-  if(l.trim()===''||(!seen&&(/^\s*\(.+\)\s*$/.test(l)||wordy(l))))out.push(l)});
+  if(l.trim()===''||(!seen&&(/^\s*\(.+\)\s*$/.test(l)||(wordy(l)&&pre++<2))))out.push(l)});
  flush();
  const W=Math.max(0,...out.filter(o=>typeof o!=='string').flatMap(o=>o.r.map(x=>x.length)));
  const res=out.map(o=>typeof o==='string'?o:o.r.map(x=>x.padEnd(W)).join(' | ')+(n?' ||':' |'));
@@ -425,17 +434,23 @@ async function importFile(f){
  if(ext==='txt')c=[tidy((await f.text()).split(/\r?\n/),base)];else if(ext==='docx')c=await readDocx(f,base);else if(ext==='pdf')c=await readPdf(f,base);else if(/^(jpe?g|png|webp|bmp|gif)$/.test(ext)||(f.type||'').startsWith('image/'))c=[await readImage(f,base)];
  c=c.filter(s=>s.text.trim());
  if(!c.length){say('Walay nakit-ang kanta sa '+f.name+'.');return}
- const box=$('pick');box.hidden=false;box.innerHTML='';
- const h=document.createElement('div');h.innerHTML='<b></b> <small></small>';h.firstChild.textContent='Pilia ang kanta nga i-import gikan sa '+f.name;h.lastChild.textContent='('+c.length+' ka kanta ang nakit-an)';box.appendChild(h);const dn=c.reduce((a,x)=>a+((x.dropped||[]).length),0);const sn=c.reduce((a,x)=>a+((x.suspect||[]).length),0);if(dn||sn){const n=document.createElement('div');n.className='cap';n.textContent=(dn?'Gi-skip ang '+dn+' ka linya nga dili klaro (pananglitan status bar). ':'')+(sn?sn+' ka chord line ang posibleng sayop ang pagbasa; susiha human sa import.':'');box.appendChild(n)}
- const ck=c.map((s,i)=>{const l=document.createElement('label'),k=document.createElement('input');k.type='checkbox';k.checked=c.length===1;
-  const sp=document.createElement('span');sp.textContent=s.title+' ';const sm=document.createElement('small');const lb=s.text.split('\n').filter(x=>lab(x)).map(x=>x.trim()).slice(0,10).join(' | ');sm.textContent='\u2014 '+s.text.split('\n').filter(Boolean).length+' ka linya'+(lb?' \u00b7 labels: '+lb:'');
-  l.append(k,sp,sm);box.appendChild(l);return k});
+ c.forEach(s=>{s._f=f.name;s.on=c.length===1});PEND.push(...c);showPick()}
+let PEND=[];
+function showPick(){
+ const box=$('pick');if(!PEND.length){box.hidden=true;return}
+ box.hidden=false;box.innerHTML='';
+ const h=document.createElement('div');h.innerHTML='<b></b> <small></small>';h.firstChild.textContent='Pilia ang kanta nga i-import';h.lastChild.textContent='('+PEND.length+' ka kanta ang nakit-an)';box.appendChild(h);
+ const dn=PEND.reduce((a,x)=>a+((x.dropped||[]).length),0),sn=PEND.reduce((a,x)=>a+((x.suspect||[]).length),0);
+ if(dn||sn){const n=document.createElement('div');n.className='cap';n.textContent=(dn?'Gi-skip ang '+dn+' ka linya nga dili klaro (pananglitan status bar). ':'')+(sn?sn+' ka chord line ang posibleng sayop ang pagbasa; susiha human sa import.':'');box.appendChild(n)}
+ PEND.forEach(s=>{const l=document.createElement('label'),k=document.createElement('input');k.type='checkbox';k.checked=!!s.on;k.onchange=()=>{s.on=k.checked};
+  const sp=document.createElement('span');sp.textContent=s.title+' ';const sm=document.createElement('small');const lb=s.text.split('\n').filter(x=>lab(x)).map(x=>x.trim()).slice(0,10).join(' | ');sm.textContent='\u2014 '+s._f+' \u00b7 '+s.text.split('\n').filter(Boolean).length+' ka linya'+(lb?' \u00b7 labels: '+lb:'');
+  l.append(k,sp,sm);box.appendChild(l)});
  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
  const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=t;b.onclick=fn;row.appendChild(b)};
- mk('I-import ang napili','',()=>{let n=0;c.forEach((s,i)=>{if(ck[i].checked){songs.push({title:s.title,text:s.text});n++}});
-  if(n){const last=songs[songs.length-1];songs=songs.filter(x=>!isEmpty(x));if(!songs.includes(last))songs.push(last);open(last);say('Na-import ang '+n+' ka kanta. Susiha ang chords ug i-edit kung kinahanglan.')}box.hidden=true});
- mk('Pili tanan','alt',()=>ck.forEach(k=>k.checked=true));mk('Wala','alt',()=>ck.forEach(k=>k.checked=false));mk('Isira','alt',()=>{box.hidden=true});
- box.appendChild(row);say('Pilia ang kanta nga i-import sa taas, dayon i-click ang "I-import ang napili".')}
+ mk('I-import ang napili','',()=>{let n=0;PEND.forEach(s=>{if(s.on){songs.push({title:s.title,text:s.text});n++}});
+  if(n){const last=songs[songs.length-1];songs=songs.filter(x=>!isEmpty(x));if(!songs.includes(last))songs.push(last);open(last);say('Na-import ang '+n+' ka kanta. Susiha ang chords ug i-edit kung kinahanglan.')}PEND=[];showPick()});
+ mk('Pili tanan','alt',()=>{PEND.forEach(s=>s.on=true);showPick()});mk('Wala','alt',()=>{PEND.forEach(s=>s.on=false);showPick()});mk('Isira','alt',()=>{PEND=[];showPick()});
+ box.appendChild(row);say('Pilia ang kanta nga i-import sa taas, dayon i-click ang "I-import ang napili". Pwede pa ka mag-attach og dugang nga larawan; mo-dugang ra sa lista.')}
 
 try{songs=JSON.parse(localStorage.getItem('jlf_songs')||'[]')}catch(e){songs=[]}
 if(songs.length){cur=songs[0];open(songs[0])}else add('Sample: Intro','Intro: key of D\nD / / / | / / / / | / / / / | / / / / ||\nD/F# / G / | A / D / | D/F# / G / | A / D / ||\n\nVerse I:\nD / / / | G / / / | Bm / / / | A / / / ||\n');
