@@ -79,6 +79,7 @@ main[hidden]{display:none}
 .snip{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);margin-top:2px}
 .bulk{position:sticky;top:0;z-index:25;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--sun);border:1px solid var(--red2);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:600}.bulk[hidden]{display:none}.bulk span{flex:1 1 auto}.bulk .btn{width:auto;margin:0}
 .gh{margin:14px 0 6px;color:var(--red);font-size:14px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.yh{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:16px;text-align:left;cursor:pointer}.yh.on{border-color:var(--red);color:var(--red)}.yh .ycn{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut)}.yb{padding-left:2px}
 .empty{padding:22px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
 #lstage{margin-bottom:12px}#lstage[hidden]{display:none}.stg{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 @media(max-width:860px){
@@ -656,7 +657,7 @@ const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const ym=iso=>{const[y,m]=(iso||'').split('-').map(Number);return{year:y||0,month:m||0}};
 const longDate=iso=>{const[y,m,d]=(iso||'').split('-').map(Number);return y?MN[m-1]+' '+d+', '+y:'Walay petsa'};
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
-let DB=[],H=new Map(),STAGE=[],editId=null,ready=false,migrating=false;const SEL=new Set();
+let DB=[],H=new Map(),STAGE=[],editId=null,ready=false,migrating=false;const SEL=new Set(),YO=new Set();let YINIT=false;
 
 const songArtist=t=>{const l=(t||'').split('\n').slice(0,6).find(x=>/^\s*\(.+\)\s*$/.test(x));return l?l.trim().slice(1,-1).trim():''};
 const songKey=t=>{const m=(t||'').match(/key of\s+([A-G][#b]?m?)/i);return m?m[1]:''};
@@ -739,8 +740,15 @@ function render(){
  if(!DB.length){$('lres').innerHTML='<div class="empty">Wala pay file sa Dashboard. I-click ang <b>+ Idugang ang daan nga PDF / Word</b>, o i-export gikan sa Editor (awtomatik ma-save dinhi).</div>';return}
  if(!L.length){$('lres').innerHTML='<div class="empty">Walay nakit-an. Sulayi ang lain nga pulong (titulo sa kanta, pulong sa lyrics, o singer) o i-reset ang filter.</div>';return}
  const nsong=L.reduce((a,o)=>a+o.ss.length,0);
- let out='<div class="cap">'+(nsong?nsong+' ka kanta sa ':'')+L.length+' ka file</div>',g='';
- L.forEach(o=>{if(so!=='t'){const k=o.r.year?o.r.year+' \u00b7 '+MN[o.r.month-1]:'Walay petsa';if(k!==g){g=k;out+='<h4 class="gh">'+esc(k)+'</h4>'}}out+=recHTML(o,q)});
+ let out='<div class="cap">'+(nsong?nsong+' ka kanta sa ':'')+L.length+' ka file</div>';
+ if(so==='t'){L.forEach(o=>{out+=recHTML(o,q)})}
+ else{
+  const years=[];L.forEach(o=>{const y=o.r.year||0;let G=years.find(x=>x.y===y);if(!G){G={y,items:[]};years.push(G)}G.items.push(o)});
+  if(!YINIT&&years.length){YINIT=true;YO.add(Math.max(...years.map(g=>g.y)))}
+  const force=!!(q.length||$('fs').value||$('fy').value||$('fm').value);
+  years.forEach(G=>{const open=force||YO.has(G.y);
+   out+='<button class="yh'+(open?' on':'')+'" data-y="'+G.y+'"><span>'+(open?'\u25BE':'\u25B8')+'</span><span>'+(G.y||'Walay petsa')+'</span><span class="ycn">'+G.items.length+' ka file</span></button>';
+   if(open){let g='';out+='<div class="yb">';G.items.forEach(o=>{const k=o.r.year?MN[o.r.month-1]:'';if(k!==g){g=k;if(k)out+='<h4 class="gh">'+esc(k)+'</h4>'}out+=recHTML(o,q)});out+='</div>'}})}
  $('lres').innerHTML=out}
 function updBulk(){const n=SEL.size;$('lbulk').hidden=!n;$('lbn').textContent=n+' ka kanta ang napili'}
 
@@ -815,6 +823,7 @@ $('lstage').addEventListener('input',e=>{const f=e.target.dataset.f,box=e.target
 $('lstage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='stok')saveStage();else if(b.id==='stno'){STAGE=[];renderStage()}
  else if(b.dataset.act==='rs'){STAGE.splice(+b.closest('.stg').dataset.i,1);renderStage()}});
+$('lres').addEventListener('click',e=>{const b=e.target.closest('.yh');if(!b)return;const y=+b.dataset.y;YO.has(y)?YO.delete(y):YO.add(y);render()});
 $('lres').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.target.checked?SEL.add(k):SEL.delete(k);updBulk()});
 $('lres').addEventListener('click',async e=>{const b=e.target.closest('button'),box=e.target.closest('.rec');if(!b||!box)return;
  const id=+box.dataset.id,r=DB.find(x=>x.id===id);if(!r)return;const a=b.dataset.act;
