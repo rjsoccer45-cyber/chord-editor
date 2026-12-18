@@ -60,7 +60,36 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
  #pick .btn{min-height:44px}
  footer{padding:10px 12px 24px}
 }
-@media print{header,aside,.bar,.cap,#ed,#msg,footer{display:none!important}main{display:block;padding:0}.card,.split{border:0;padding:0;display:block}#pv{border:0;min-height:0}}
+main[hidden]{display:none}
+#tabs{display:flex;gap:8px;padding:10px 14px 0;max-width:1300px;margin:auto}
+.tab{padding:10px 20px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--card);color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
+.tab.on{background:var(--red);color:#fff;border-color:var(--red)}
+.lh{margin:0 0 10px;font-size:18px;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center}.stat b{display:block;font-size:20px;color:var(--red)}.stat span{font-size:11px;color:var(--mut)}
+.sm{padding:7px 11px;font-size:13px}
+.rec{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--card)}
+.ric{flex:0 0 46px;height:46px;border-radius:10px;background:var(--sun);color:var(--red);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.rb{flex:1 1 220px;min-width:0}.rt{font-weight:700;overflow-wrap:anywhere}.rf{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.rm{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0}.chip{background:var(--sun);border-radius:999px;padding:2px 9px;font-size:12px}
+.ra{display:flex;flex-wrap:wrap;gap:6px}.ra .btn{width:auto;margin:0}
+.ri{flex:1 1 100%;display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.ri label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}.ri input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);min-width:0}.ri .ra{grid-column:1/-1}
+.sgs{flex:1 1 100%;border-top:1px solid var(--line);margin-top:4px}
+.sg{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.sg:last-child{border-bottom:0}
+.sg input[type=checkbox]{width:22px;height:22px;flex:0 0 22px}.sgt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.sg .btn{width:auto;margin:0;flex:0 0 auto}
+.snip{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);margin-top:2px}
+.bulk{position:sticky;top:0;z-index:25;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--sun);border:1px solid var(--red2);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:600}.bulk[hidden]{display:none}.bulk span{flex:1 1 auto}.bulk .btn{width:auto;margin:0}
+.gh{margin:14px 0 6px;color:var(--red);font-size:14px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.empty{padding:22px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+#lstage{margin-bottom:12px}#lstage[hidden]{display:none}.stg{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+@media(max-width:860px){
+ #tabs{padding:8px 8px 0}.tab{flex:1;min-height:46px;padding:8px}
+ .stats{grid-template-columns:repeat(2,1fr)}.stat:last-child{grid-column:1/-1}
+ .rec{align-items:flex-start}.ra{width:100%}.ra .btn{flex:1 1 45%;min-height:44px}
+ .sg{flex-wrap:wrap}.sg .btn{flex:1 1 100%;min-height:44px}
+ .ri{grid-template-columns:1fr}.ri input{min-height:44px;font-size:16px}
+}
+@media print{#tabs,#viewLib,header,aside,.bar,.cap,#ed,#msg,footer{display:none!important}main{display:block;padding:0}.card,.split{border:0;padding:0;display:block}#pv{border:0;min-height:0}}
 </style>
 </head>
 <body>
@@ -68,7 +97,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
 <img id="logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACgAKADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6pooooAKKKKACiiigAooooAK4X42/8k41P/eh/wDRi13Vec/FfUo9X+FF7fQxzRxytFhZk2uMSgcjt0rKt8D9Dty1P61Sf96P5nQ/DX/kQdA/68o/5V0tc18Nf+RB0D/ryj/lXS1UPhRjiv40/V/mFFFFWYBRRRQAUUUUAFFFFABRRRQAUUUUAFFV73ULTTo0kvLmG3R3WJWkcKGdjgKM9yayvGdhqmqeH7i20m6FtcsyEsZDHuQMCy7wCUyMjcOlJsuEOaSTdk+pp6lenT9PubxYJJzBE0nlJjc+BnAz34rD0fxeNU12CzCRizv9OS/sZQTuk5w6ntkZXp6mo/AfiaTxJY3SS20KrZSi3WeCdp4ZxtByrsAWI6E+tGjeCNM8P6mt7Fd3s4gWRLS2lkBitFkOXCADPJ9ScCsZ1VFKTdkdKpwp88Kq95bf193yuZF5rNxovxJjjvb1ruG/aO3tbWC8ANqGXkvb4+YEgnfnjNT/ABsGPhxqf+9D/wCjFrrGW3Nx9p+yw+fjb5pQb8emeuK4z4zzs/w71JTjBaL/ANGLXFPH0bOCd7nVg3z4qi0rWcV+JufDX/kQNA/68o/5Uzxbq8tvrfhvS4Lv7Kby8aSZtwXdDGhLLz6kqKi+HNw6eBNBAAwLKP8AlWxqGnaZrIjGp6ba3YjO5POjD7D6jPT8KqOYUWuW9mYVVy4ibkrq7/U1c4FZVv4r0K61R9Jg1aykv0JDW6yguCOox6j0q+7CeCSNHKMykBh1Ukda8wsPCmumw0Xw2/h+G0Om3kdxLrKyoRIqPuLIB8+9+hz6muz2qaThqjPD0ITT53a3p9+u/otdT1Wis7W9dtdBt4JroSET3EdtGsa5ZndsDj9foDWgrBhwQeccVrc5nFpX6C0UUUyQooooAKKKKACobq9trII1zPFAsjiNDI4UMx6KM9z6VNVPVtHsddsZLHUbaO5tpBhkcfqPQj1HNJ+Q42uubYwvHvhSfxJYw3Om3BtdX08tLZTcEBiMFSDkcjocZBwat+FZtXOjRtrtslrNwscJl82UIAAPMboXJyTjjmovB1nq2k6TPbavNJII7mRbTzpBJKLcHCB2H3j1PrgjNajuZDk15uMxkaHw/E/61OuUny+xdmk9GLuAQJGqxoOiqMCm4oor56pVnUfNN3YkkgrivjL/AMk91H/fi/8ARi12tcV8ZP8Aknuo/wC9F/6MWlT+JHbl/wDvVP8AxL8zU+Hf/Ii6F/15x/yroa574d/8iLoX/XnH/KuhpT+JmWJ/jT9X+YdDU0dwVIDcioaKujWnSlzQZzuKe5jeLvCU/i+60vGqzWFpZSNO/wBnGJXcjauG6LgFuevPFa2laTpfhTSzbWirbWkW6V3kkJ56s7Mx5PqTUsUpjb2rmPG/hXVfFuo2NuL2RNFKMZo4yoKTA7kdlP8ArFOMbPxr6PCYuNZNpe8VFufLSnK0F/w/zfY6+zvLfULWK6tJo54JVDxyRtlXU9CDU1UdG0Wy0G0Nnp8IggLtJ5ak7QzHJwOwz2HAq9Xer9Tkla75dgooopknB/8AC7/A/wD0E5v/AAGk/wAKP+F3+B/+gnN/4DSf4Vs/8K58If8AQt6X/wB+Fo/4Vz4Q/wChb0v/AL8LWFq3dHqc+Xfyz+9f5GN/wu/wP/0E5v8AwGk/wo/4Xf4H/wCgnN/4DSf4Vs/8K58If9C3pf8A34Worj4e+EETjw3peT/0wWs6s6lODnJqyGpZc3bln96/yMOb41+CpG/5Cc2P+vaT/Cox8Z/BX/QSm/8AAaT/AArY/wCEA8J/9C7pn/fgUf8ACv8Awn/0Lumf9+BXzVSpCpJzle7OhSwC0UZ/ev8AIyP+F0eCv+gnN/4DSf4Uf8Lo8Ff9BOb/AMBpP8K1/wDhX/hP/oXNM/78Cj/hX/hP/oXNM/78CovT8w5sB/LP71/kZH/C6PBX/QTm/wDAaT/CuY+JHxM8MeI/B95punX0kt1K0ZRGgdQcOCeSMdBXff8ACv8Awn/0Lmmf9+BXJfFTwh4f0rwRfXdjotja3CNEFliiCsMuAefpVQcOZWudWClgvrFPljK911Xf0GeDvit4T0jwrpWn3l/Klxb2yRyKLd2AYDnkCtn/AIXP4K/6CU3/AIDSf4VF4H8FeG77wfo91daFp888tqjSSPCCzNjkk1uf8K/8J/8AQuaZ/wB+BSlyXd7mdeWB9rK8Z3u+q7+hkf8AC5/BX/QTm/8AAaT/AAo/4XP4K/6Cc3/gNJ/hWv8A8K/8J/8AQuaZ/wB+BR/wr/wn/wBC5pn/AH4FK9PzMebAfyz+9f5GR/wufwV/0Epv/AaT/CpYPjZ4KjyDqc2P+vaT/CtL/hX/AIT/AOhc0z/vwKP+Ff8AhP8A6F3TP+/ArSjWjSmpxvcTeAas4z+9f5FL/heHgf8A6Cc3/gNJ/hR/wvDwP/0E5f8AwGk/wrYi+HnhCRAf+Eb0v/vwtO/4Vz4Q/wChb0v/AL8LX00JVZxUk1ZmDll38s/vX+Rjf8Lw8D/9BOb/AMBpP8KP+F3+B/8AoJzf+A0n+FbP/CufCH/Qt6X/AN+Fo/4Vz4Q/6FvS/wDvwtVat3QufLv5Z/ev8jo6KKK3PLCqty2ZMelWqpTcytXl5tO1FLuzSluMrkvGvjseF5orS3tluLqRfMO9iFRc4HTqTg11tea/E+PQ7i+iMt+8GoxxhWRIi4KZyN3TB5P518/SScrM9XL6cKldRqJteX/AOr8H+K4/FVjJN5PkTwsFljzkc9CD6Gt+vLvD3iLR/C2hyDS5Hvr6eQGXzUMYXA449Pxro/CfjeTXLw2N3BHFMVLRtHnDY6jB71U6T1a2NMVgZpzqU4tQXf8Aq5neIfii2lavLY2djHcJbtskd3ILMOoGP50z4l6rDrfwpudQgBVJvKO1uqnzACPwOa5vxdD4dn1+ea11WVfMkJnVLcuqt3KnIzzWr4ovdDufAlv4f0yeSaGfGZBwy7WDHcD0JPateRe7ZHoww1KMqE6cXe6vo/VnTeENRh0n4baVf3GfKgsEdgOp46CsjRfiqdQ1aK0u7BIIJ3CI6OSUJOBn1qDw3r2lt4Tk8P6sfItrW1EQlzkug4HH97OK5zw9B4bt9dhmu9Wma3ikDR7rYoGIPG45OBmkqa15kRDCU26zrQbd3a1/0PbK5rxp4zTwrFAkcAuLqfJVGOFVR1JqXxX4rXw9bw+VGs9xPkoCflCjua4DxBrtn4ptFfVs2V3bZ8qWCMurg9VZc5HrnNZ06TerWhxYHBSqONSpG8P6+Z3PgvxmviqOaOS3FvdQYLKpyrKe4/wrpq8++F40S3a4jtb559QlUF1eMphB2XrnrzXoNTVSUrIwx1OEK8o000vP/gk0MjrFJ5ah3AJVScZPpntXHP4n8dDVY4ZPDVnBapJAZvLkedmjd9rbWAC5UDJ9BXYWpw5+lc9ffFPwnp9xPbzajKZbdnWRY7aVtpQ4bkLjjvX0OXz5sPG7tY5aUZOTUafN9+n3HWUUyGVJ4kljOUdQyn1Bp9emcQUUUUAFUpuJW+tXaqXIxLn1rys3jein2ZpSepFXiHxB/wCRw1H/AHk/9AWvb68u+LmlxwX1nqUa4a4UxyehK4wfyP6V4eHdpHvZLUUcSk+qa/U5TQLSK8mnjmvIrRVj3K8udrNkfLxz3P5V13hiPTNFebU5dSt7q5iQrFbwk5JPGeQK4yzUrACR94kj+VXrBTJewxgqpkcJlugycV2SjdH0OKpOomnKyGzaJE6sUdxIcnJOQTS2drAvhqe73lr2K62LbJgvKpC5wM9utXtWc6PNJC4E0iDOYTuQ/wDAhXSaBpMWnWELiP8AfzRrJI565YZx7DmqhHndkzGtieWEXfrdHJ3VjZp4Ye8N4jXrvGPsvR4lJ53ep6dOKqwaHGYQZnfew/h4212mvaLFqsCrgLMWCqwHJzxj865jSbhtRaKDZ5crcZf5U/76PApyjyuzYYfEOUJO/W78v6sdRrQ07xBoNjPJfQ2N1ajyQsxzvAAz059DnFcHq0f2dhEksc6YDGSPO36cgVseIbA6bfrbmaOY+UrlozlcnPANZM3+pcf7JrOEbLQvA01CKcZXi9kavwzz/wAJfa/9c5P/AEE17RXmvwi0uN2vtUdcuhEEZ9MjLf0r0quOu7zPAzmop4lpdEkS23+s/Cs2Dwx4cuUm8u1trgTNOZDv3/67HmjOeA2BkVpwJuVxkrkYyO1c1pfwr8MadbWqfYBJc2+D9rDNHLIwOdzFSMnNe/lsGqC03ueQpRV7ya9P+HR1sUSQxpFGoVEUKoHYDoKdQBiivTOUKKKKACoblNy7sdKmoIyMVjXpKrTcH1GnZ3M+sTxZ4Yi8U2MdrJO1u0UnmK6ru7EEY/Gt2RDGxFNr5BqVOVnujtp1JQkpwdmjyzxb4SXw5YWDQSNLGoMLuwwS2S2f1P5Vg2CguxI5A4r1Hx1YyX/h2dYo2kkjZZFVRknB5x+BNee2Wj3kenz3slvLGiSLGd6leoPPP4fnXZSqXjqfTYDF89D95LW9vvG9K6C0fUkt7aWJUuY3jwySPtaPBwMH0Ix+Vc+a7OLiFABjCj+VdVKN3crGSSS0MyVdSuJ2lnWO1gto3mXY+4u4B2jP45/CsDtjtXZyLvjZMZ3AjHrXGFSpKsCCOCD2oqxs7iwkr3Kt+g8tWA6HGan8O+Hn8S3r2Ym8lBGWeTGdo6Dj61fj0i4vtDv7mKJ5PKMe0KMknPOPoDW/8NNNnt1vrmeCSIvtjXepXIGSev4Vz1J8sXYvE4xU6M3B+8tPyOh8L+HIvDGmfYo5mnLSGRpGXGSfb8K16Kkhj3vz0HWuOnCVWait2fKVKjk3Ob1ZT8QaXearoFzp9jd/Y7i4UJ54zlFJG4jHIO3IHvVXSPDuraNfRlPEl5e6cAQ1texrJIOONsowfzzXNan4l8RXU3iK/wBN1XT9PtdBlaL7HPCHNxsQMWdsgoGzhcV3mkXx1PSrO+aJoTcwJMY26puUHB+ma+spRikox6CqRqUqdnaz/VLuu3Yt0UUVucYUUUUAFFFFAEc0QkX0I6VUIKnBGDV+mSxLIPQ+teXj8B7b34fF+ZpCdtGUqqavb/a9MuoSMl4mA+uOKuvG0ZwR+NN68V884yhK0lZnRGVmmjyTTYPteoWsJHEkqqfpnmuxuIjDPJGRjaxFXrHwhYWGoLexPMzIxZEYjap/Kl12PbPG4H3lwfwr0MPXTqcq6nr1cZGtVSjtYoW8bTTxovUsK5rxRb/ZtevFAwGfePxGa7TQowZ5HI+6uPzp2r+FbLWboXMzzI4UKdhGGA/CliKyVSz6CpYuNGteW1h3hO3+zaBajGC6mQ/ic/yxWxUUEKW0EcMYwkahVHoBU8cTSHpgetcMYSqztFXbPLq1OaTm+oiIZDgVjeIvHWj+E5beG7MsokkEUn2cCR4WIyu9Ad2GGcEA0uqeMbPRfEFtojxopeL7RPcTTpDHDGSVB+Y/MSR0FZfjLwDaeJ9e0jWFtYrlVPkXREpRvKILJKjD+JWxj1Br6DCYT2EW1rL8h0oQc19YuotNlyDSfBHj24/tmK1stSmiIR5MEMCOQsi8ZI9GFdcAFAAAAHYVHBbpbptXr/ExAyxx1Pqakr0oxsclSo5aXdltd3sFFFFUZhRRRQAUUUUAFFFFAAQCORUL2qt0OKmorGrh6dVWmrjUmtio1s69MGuZ8f6ivh7w9Nq80DyrbMuUUgFtzBev412NcL8bP+Scan/vRf8Aoxa4J5bTp3qQbVjuwEufEU4S2bS/E0vB7/2loVpqkcbIt9EswRjygI6Vui2c9cCsX4a/8iBoH/XlH/KuX8b+M5rXxlpmmIEt0sL22kctMwkullBUhIwMMihuSTwRSeX0n+8m27lypzrYidOHS/4HePe2FvqVvpss2Lu4jeWKMg/Oq43YPTjI4rjPG/i/XNL1STSrCwuHu1MV7ZfZlDLdQL/rkkJ6Y9ueVrpfE+h3OpzaTfWDRpe6deLMrSEgNERtkXj1Un8QK0rvR7K/vLO8uId1xZOzwOCQULLtPTqCOx4rthQjBctNWMKVSnBxnNc2j08+ny2/Eyb3TdK8eaDDeQLbE3UG62u5LdJXhVhzgMDg9R9a2NI0yHRtLtNNty5htYlhQucsVUYGT61ZjijhQJGioqjAVRgCnVuo21MJVG1yLYKKKKozCiiigAooooAKKKKACiiigAooooAK4X42/wDJONT/AN6H/wBGLXdVwvxt/wCScan/AL0P/oxayrfw5eh25d/vdL/EvzNX4a/8iBoH/XlH/KuiMEbSCQxoXAwGI5A+tc78Nf8AkQdA/wCvKP8AlXS1VP4UZYr+NP1f5gKKKKs5wooooAKKKKACiiigD//Z" alt="Jesus’ Love Fellowship logo">
 <div><h1>Jesus’ Love Fellowship<br>Chord Editor and Translator</h1><small id="net" style="display:block;font-weight:600"></small><small>Design by RJ Loloy</small></div>
 </header>
-<main>
+<div id="tabs"><button class="tab on" data-v="ed">Editor</button><button class="tab" data-v="lib">Dashboard</button></div>
+<main id="viewEd">
 <aside>
 <h3>Mga kanta</h3>
 <ul id="list"></ul>
@@ -94,6 +124,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
 <label class="full" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px"><input type="checkbox" id="co" checked style="width:auto;min-height:0"> Chords lang (tangtangon ang lyrics)</label>
 <label>Ngalan sa export<input id="exname" value="LINE-UP-PW-MORNING" readonly style="opacity:.85;cursor:not-allowed"></label>
 <label>Petsa<input type="date" id="exdate"></label>
+<label>Singer (optional)<input id="exsinger" placeholder="Singer / worship leader"></label>
+<label class="full" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px"><input type="checkbox" id="exsave" checked style="width:auto;min-height:0"> I-save usab sa Dashboard inig export (Word/PDF)</label>
 <button class="btn" id="xw">Export Word (.docx)</button>
 <button class="btn" id="xp">Export PDF</button>
 <button class="btn alt" id="dl">.txt</button>
@@ -107,7 +139,31 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
 </div>
 </section>
 </main>
-<footer>Jesus’ Love Fellowship Chord Editor and Translator · Design by RJ Loloy · I-attach ang daan nga file o larawan → i-translate → Export Word o PDF</footer>
+<main id="viewLib" hidden style="grid-template-columns:1fr">
+<section class="card">
+<h2 class="lh">Dashboard · Library sa mga Chord Chart</h2>
+<div id="lstats" class="stats"></div>
+<div class="bar">
+<label class="full">Pangita sa sulod sa mga file (titulo sa kanta, lyrics, chords, artist/singer, bulan, tuig)<input id="q" type="search" placeholder="pananglitan: Living Hope, Hillsong, key of Bb, December 2026"></label>
+<label>Singer / artist<select id="fs"></select></label>
+<label>Tuig<select id="fy"></select></label>
+<label>Bulan<select id="fm"></select></label>
+<label>Han-ay<select id="so"><option value="new">Pinakabag-o</option><option value="old">Pinakadaan</option><option value="t">Titulo A\u2013Z</option></select></label>
+<button class="btn alt" id="lreset">I-reset ang pangita</button>
+</div>
+<div class="bar">
+<button class="btn" id="ladd">+ Idugang ang daan nga PDF / Word</button>
+<button class="btn alt" id="lbk">Backup (.json)</button>
+<button class="btn alt" id="lrs">Restore backup</button>
+</div>
+<input type="file" id="lfile" accept=".pdf,.docx" multiple hidden><input type="file" id="lrf" accept=".json,application/json" hidden>
+<div id="lbulk" class="bulk" hidden><span id="lbn"></span><button class="btn sm" id="lbo">Ablihi sa Editor</button><button class="btn alt sm" id="lbc">Wala</button></div>
+<div id="lstage" class="card" hidden></div>
+<div class="cap">Ang mga file gitipigan sa browser sa maong device ra (dili online). Kung mag-clear ka sa browser data o mag-ilis og phone, mawala kini, mao nga mag-<b>Backup</b> matag karon ug unya.</div>
+<div id="lres"></div>
+</section>
+</main>
+<footer>Jesus’ Love Fellowship Chord Editor and Translator · Design by RJ Loloy · I-attach ang daan nga file o larawan → i-translate → Export Word o PDF → makit-an sa Dashboard</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -483,6 +539,191 @@ function showPick(){
 
 try{songs=JSON.parse(localStorage.getItem('jlf_songs')||'[]')}catch(e){songs=[]}
 if(songs.length){cur=songs[0];open(songs[0])}else add('Sample: Intro','Intro: key of D\nD / / / | / / / / | / / / / | / / / / ||\nD/F# / G / | A / D / | D/F# / G / | A / D / ||\n\nVerse I:\nD / / / | G / / / | Bm / / / | A / / / ||\n');
+</script>
+<script>
+// ===== Dashboard / Library: ma-search ang matag kanta sa sulod sa file (IndexedDB, naa ra sa browser sa device) =====
+(()=>{
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MC=['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Septyembre','Oktubre','Nobyembre','Disyembre'];
+const dbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('jlf_lib',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(mode,fn)=>{const d=await dbOpen();return new Promise((res,rej)=>{const t=d.transaction('files',mode);let out;const r=fn(t.objectStore('files'));if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+const dbAll=()=>tx('readonly',s=>s.getAll()),dbPut=r=>tx('readwrite',s=>s.put(r)),dbDel=id=>tx('readwrite',s=>s.delete(id));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const pad=n=>String(n).padStart(2,'0');
+const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ym=iso=>{const[y,m]=(iso||'').split('-').map(Number);return{year:y||0,month:m||0}};
+const longDate=iso=>{const[y,m,d]=(iso||'').split('-').map(Number);return y?MN[m-1]+' '+d+', '+y:'Walay petsa'};
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+let DB=[],H=new Map(),STAGE=[],editId=null,ready=false,migrating=false;const SEL=new Set();
+
+const songArtist=t=>{const l=(t||'').split('\n').slice(0,6).find(x=>/^\s*\(.+\)\s*$/.test(x));return l?l.trim().slice(1,-1).trim():''};
+const songKey=t=>{const m=(t||'').match(/key of\s+([A-G][#b]?m?)/i);return m?m[1]:''};
+const mkSongs=a=>a.filter(s=>s&&(s.text||'').trim()).map(s=>({title:(s.title||'').trim()||'Walay titulo',artist:songArtist(s.text),key:songKey(s.text),text:s.text}));
+function guessDate(name,lm){
+ let m=name.match(new RegExp('('+MN.join('|')+')\\s+(\\d{1,2}),?\\s+(20\\d\\d)','i'));
+ if(m)return m[3]+'-'+pad(MN.findIndex(x=>x.toLowerCase()===m[1].toLowerCase())+1)+'-'+pad(+m[2]);
+ m=name.match(/(20\d\d)[-_.](\d{1,2})[-_.](\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+ return isoOf(new Date(lm||Date.now()))}
+function guessTitle(name){const t=name.replace(/\.[^.]+$/,'').replace(/_+/g,' ').replace(/\s*\([^)]*\)\s*/g,' ').replace(/\s+/g,' ').trim();return t||name}
+const kindOf=n=>/\.docx$/i.test(n)?'docx':/\.pdf$/i.test(n)?'pdf':'';
+// Basahon ug hiwaon ang file ngadto sa mga kanta; fallback: tibuok text
+async function parseFile(file,kind,base){
+ let songs=[],text='';
+ try{await LIBS_READY;
+  const arr=kind==='docx'?await readDocx(file,base):kind==='pdf'?await readPdf(file,base):[];songs=mkSongs(arr)}catch(e){}
+ if(!songs.length){try{
+  if(kind==='docx'){const z=await JSZip.loadAsync(await file.arrayBuffer());const x=await z.file('word/document.xml').async('string');
+   text=x.replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,' ').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').slice(0,40000)}
+  else if(kind==='pdf'&&window.pdfjsLib){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;for(let p=1;p<=Math.min(pdf.numPages,30);p++){const tc=await(await pdf.getPage(p)).getTextContent();text+=tc.items.map(i=>i.str).join(' ')+'\n'}text=text.slice(0,40000)}
+ }catch(e){}}
+ return{songs,text}}
+
+async function refresh(){
+ DB=await dbAll();H=new Map();
+ DB.forEach(r=>{const S=r.songs||[];
+  H.set(r.id,{m:norm([r.title,r.singer,r.name,MN[r.month-1],MC[r.month-1],r.year,r.date].join(' ')),t:norm(r.text),s:S.map(x=>norm(x.title+' '+x.artist+' '+x.text))})});
+ ready=true;fill();render();migrate()}
+async function migrate(){ // mga daan nga na-save nga wala pa ma-hiwa ang mga kanta
+ if(migrating)return;const todo=DB.filter(r=>r.type&&r.source!=='export'&&!r.parsed&&!(r.songs&&r.songs.length));if(!todo.length)return;
+ migrating=true;
+ try{for(const r of todo){say('Ginabasa ang mga kanta sa '+r.name+'…');const p=await parseFile(r.blob,r.type,guessTitle(r.name));await dbPut({...r,songs:p.songs,text:p.text||r.text||'',parsed:true})}
+  DB=await dbAll();H=new Map();DB.forEach(r=>{const S=r.songs||[];H.set(r.id,{m:norm([r.title,r.singer,r.name,MN[r.month-1],MC[r.month-1],r.year,r.date].join(' ')),t:norm(r.text),s:S.map(x=>norm(x.title+' '+x.artist+' '+x.text))})});
+  fill();render();say('Na-index na ang mga kanta sa sulod sa mga file.')}catch(e){}
+ migrating=false}
+function fill(){
+ const keep=[$('fs').value,$('fy').value];
+ const sg=[...new Set(DB.flatMap(r=>[r.singer,...(r.songs||[]).map(s=>s.artist)]).map(x=>(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const yr=[...new Set(DB.map(r=>r.year).filter(Boolean))].sort((a,b)=>b-a);
+ $('fs').innerHTML='<option value="">Tanan nga singer / artist</option>'+sg.map(x=>'<option>'+esc(x)+'</option>').join('');
+ $('fy').innerHTML='<option value="">Tanan nga tuig</option>'+yr.map(x=>'<option>'+x+'</option>').join('');
+ if(sg.includes(keep[0]))$('fs').value=keep[0];if(yr.map(String).includes(keep[1]))$('fy').value=keep[1]}
+function stats(){
+ const y=new Date().getFullYear(),ns=DB.reduce((a,r)=>a+(r.songs||[]).length,0),sz=DB.reduce((a,r)=>a+(r.size||0),0);
+ const sg=new Set(DB.flatMap(r=>[r.singer,...(r.songs||[]).map(s=>s.artist)]).map(x=>(x||'').trim()).filter(Boolean)).size;
+ const c=[['Mga file',DB.length],['Mga kanta',ns],['Singer / artist',sg],['Karong tuig',DB.filter(r=>r.year===y).length],['Gidak-on',kb(sz)]];
+ $('lstats').innerHTML=c.map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')}
+const toks=()=>norm($('q').value).split(/\s+/).filter(Boolean);
+function results(){
+ const q=toks(),fs=$('fs').value,fy=$('fy').value,fm=$('fm').value,so=$('so').value,out=[];
+ DB.forEach(r=>{
+  if(fy&&String(r.year)!==fy)return;if(fm&&String(r.month)!==fm)return;
+  const h=H.get(r.id)||{m:'',t:'',s:[]},S=r.songs||[];
+  if(S.length){const ss=[];S.forEach((s,i)=>{if(fs&&(r.singer||'').trim()!==fs&&s.artist!==fs)return;if(q.every(t=>h.m.includes(t)||h.s[i].includes(t)))ss.push(i)});if(ss.length)out.push({r,ss})}
+  else{if(fs&&(r.singer||'').trim()!==fs)return;if(q.every(t=>h.m.includes(t)||h.t.includes(t)))out.push({r,ss:[]})}});
+ out.sort((a,b)=>so==='t'?(a.r.title||'').localeCompare(b.r.title||''):so==='old'?(a.r.date||'').localeCompare(b.r.date||'')||a.r.id-b.r.id:(b.r.date||'').localeCompare(a.r.date||'')||b.r.id-a.r.id);
+ return out}
+function snippet(s,q){ // ipakita kung asa sa sulod sa kanta ang nakit-an
+ const hit=q.filter(t=>!norm(s.title+' '+s.artist).includes(t));if(!hit.length)return '';
+ const lines=s.text.split('\n');for(const l of lines){const n=norm(l);if(hit.every(t=>n.includes(t))||n.includes(hit[0]))return l.trim().slice(0,90)}return ''}
+function songHTML(r,i,q){
+ const s=r.songs[i],k=r.id+':'+i,sn=q.length?snippet(s,q):'';
+ return '<div class="sg"><input type="checkbox" data-k="'+k+'"'+(SEL.has(k)?' checked':'')+' aria-label="Pilia"><div class="sgt"><b>'+esc(s.title)+'</b>'
+  +(s.artist?' <span class="chip">'+esc(s.artist)+'</span>':'')+(s.key?' <span class="chip">Key: '+esc(s.key)+'</span>':'')
+  +(sn?'<div class="snip">\u2026 '+esc(sn)+'</div>':'')+'</div><button class="btn alt sm" data-act="so" data-i="'+i+'">Ablihi sa Editor</button></div>'}
+function recHTML(o,q){
+ const r=o.r;
+ if(editId===r.id)return '<div class="rec" data-id="'+r.id+'"><div class="ri"><label>Titulo sa file<input data-f="title" value="'+esc(r.title)+'"></label><label>Singer / worship leader<input data-f="singer" value="'+esc(r.singer)+'"></label><label>Petsa<input type="date" data-f="date" value="'+esc(r.date)+'"></label><div class="ra"><button class="btn sm" data-act="sv">I-save</button><button class="btn alt sm" data-act="cx">Kansela</button></div></div></div>';
+ const S=r.songs||[];
+ return '<div class="rec" data-id="'+r.id+'"><div class="ric">'+(r.type==='pdf'?'PDF':'DOC')+'</div><div class="rb"><div class="rt">'+esc(r.title||r.name)+'</div>'
+  +'<div class="rm"><span class="chip">\uD83D\uDCC5 '+esc(longDate(r.date))+'</span>'+(r.singer?'<span class="chip">\uD83C\uDFA4 '+esc(r.singer)+'</span>':'')+(S.length?'<span class="chip">'+S.length+' ka kanta</span>':'')+'</div>'
+  +'<div class="rf">'+esc(r.name)+' \u00b7 '+kb(r.size||0)+'</div></div>'
+  +'<div class="ra"><button class="btn alt sm" data-act="dl">I-download</button>'+(S.length?'<button class="btn alt sm" data-act="oa">Ablihi tanan</button>':'')+'<button class="btn alt sm" data-act="ei">I-edit ang info</button><button class="btn alt sm" data-act="rm">Papas</button></div>'
+  +(S.length?'<div class="sgs">'+o.ss.map(i=>songHTML(r,i,q)).join('')+'</div>':'')+'</div>'}
+function render(){
+ stats();updBulk();const L=results(),q=toks(),so=$('so').value;
+ if(!DB.length){$('lres').innerHTML='<div class="empty">Wala pay file sa Dashboard. I-click ang <b>+ Idugang ang daan nga PDF / Word</b>, o i-export gikan sa Editor (awtomatik ma-save dinhi).</div>';return}
+ if(!L.length){$('lres').innerHTML='<div class="empty">Walay nakit-an. Sulayi ang lain nga pulong (titulo sa kanta, pulong sa lyrics, o singer) o i-reset ang filter.</div>';return}
+ const nsong=L.reduce((a,o)=>a+o.ss.length,0);
+ let out='<div class="cap">'+(nsong?nsong+' ka kanta sa ':'')+L.length+' ka file</div>',g='';
+ L.forEach(o=>{if(so!=='t'){const k=o.r.year?o.r.year+' \u00b7 '+MN[o.r.month-1]:'Walay petsa';if(k!==g){g=k;out+='<h4 class="gh">'+esc(k)+'</h4>'}}out+=recHTML(o,q)});
+ $('lres').innerHTML=out}
+function updBulk(){const n=SEL.size;$('lbulk').hidden=!n;$('lbn').textContent=n+' ka kanta ang napili'}
+
+// ---- Ablihi ang kanta sa Editor ----
+function openSongs(list){
+ if(!list.length)return;let last;
+ list.forEach(s=>{const o={title:s.title,text:s.text};songs.push(o);last=o});
+ songs=songs.filter(x=>!isEmpty(x)||x===last);if(!songs.includes(last))songs.push(last);
+ open(last);view('ed');say('Naablihi sa Editor ang '+list.length+' ka kanta. Pwede na nimo i-translate ang key.')}
+const songAt=k=>{const[id,i]=k.split(':').map(Number),r=DB.find(x=>x.id===id);return r&&r.songs&&r.songs[i]};
+
+// ---- Pagdugang sa daan nga file ----
+function renderStage(){
+ const b=$('lstage');if(!STAGE.length){b.hidden=true;b.innerHTML='';return}
+ b.hidden=false;
+ b.innerHTML='<b>Susiha ang impormasyon sa matag file</b><div class="cap">Ang matag kanta sa sulod sa file awtomatik ma-hiwa ug ma-search (titulo, artist, lyrics, chords). Ang titulo ug petsa sa ubos gi-guess gikan sa ngalan sa file.</div>'
+  +STAGE.map((s,i)=>'<div class="stg" data-i="'+i+'"><div class="rf">'+esc(s.file.name)+' \u00b7 '+kb(s.file.size)+'</div><div class="bar"><label class="full">Titulo sa file<input data-f="title" value="'+esc(s.title)+'"></label><label>Singer / worship leader<input data-f="singer" value="'+esc(s.singer)+'" placeholder="Optional"></label><label>Petsa<input type="date" data-f="date" value="'+esc(s.date)+'"></label><button class="btn alt sm" data-act="rs">Tangtanga</button></div></div>').join('')
+  +'<div class="bar"><button class="btn" id="stok">I-save sa Dashboard ('+STAGE.length+')</button><button class="btn alt" id="stno">Isira</button></div>'}
+async function stageFiles(files){
+ for(const f of Array.from(files).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
+  if(!kindOf(f.name)){say('Dili suportado: '+f.name+' (PDF o Word (.docx) lang).');continue}
+  STAGE.push({file:f,title:guessTitle(f.name),singer:'',date:guessDate(f.name,f.lastModified)})}
+ renderStage();if(STAGE.length)$('lstage').scrollIntoView({behavior:'smooth',block:'nearest'})}
+async function saveStage(){
+ const btn=$('stok');if(btn)btn.disabled=true;let n=0,ns=0;
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ for(const s of STAGE){
+  say('Ginabasa ang mga kanta sa '+s.file.name+'…');const kind=kindOf(s.file.name),p=await parseFile(s.file,kind,s.title||guessTitle(s.file.name));
+  const old=DB.find(r=>r.name===s.file.name&&r.size===s.file.size);
+  await dbPut({...(old||{}),name:s.file.name,type:kind,size:s.file.size,blob:s.file,title:s.title.trim()||guessTitle(s.file.name),singer:s.singer.trim(),date:s.date,...ym(s.date),songs:p.songs,text:p.text||'',parsed:true,added:Date.now()});n++;ns+=p.songs.length}
+ STAGE=[];renderStage();await refresh();say('Na-save sa Dashboard ang '+n+' ka file ('+ns+' ka kanta ang na-index).')}
+
+// ---- Backup / Restore ----
+const toData=b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});
+function dlBlob(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function backup(){
+ if(!DB.length){say('Walay ma-backup; wala pay file sa Dashboard.');return}
+ say('Naghimo og backup…');const out=[];for(const r of DB){const{blob,...rest}=r;out.push({...rest,data:await toData(blob)})}
+ dlBlob('JLF-Dashboard-Backup-'+isoOf(new Date())+'.json',new Blob([JSON.stringify({v:2,files:out})],{type:'application/json'}));say('Na-download ang backup ('+out.length+' ka file).')}
+async function restore(f){
+ try{const j=JSON.parse(await f.text());let n=0;
+  for(const it of (j.files||[])){const{data,id,...rest}=it;if(!data)continue;
+   if(DB.some(r=>r.name===rest.name&&r.size===rest.size&&r.date===rest.date))continue;
+   const blob=await(await fetch(data)).blob();await dbPut({...rest,blob});n++}
+  await refresh();say('Na-restore ang '+n+' ka file.')}catch(e){say('Dili ma-restore ang backup: '+e.message)}}
+
+// ---- Auto-save gikan sa Export ----
+async function saveExport(name,data){
+ const src=(()=>{const s=songs.filter(x=>x.sel&&!isEmpty(x));return s.length?s:[cur]})();
+ const S=mkSongs(src.map(x=>({title:x.title,text:transpose(x.text,x.shift||0)})));
+ const kind=kindOf(name),date=exISO(),all=await dbAll(),old=all.find(r=>r.name===name);
+ await dbPut({...(old||{}),name,type:kind,size:data.size,blob:data,title:S.map(s=>s.title).join(', ')||name.replace(/\.[^.]+$/,''),singer:($('exsinger').value||'').trim()||(old&&old.singer)||'',date,...ym(date),songs:S,text:'',parsed:true,added:Date.now(),source:'export'});
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ if(ready)await refresh()}
+const _sf=saveFile;
+window.saveFile=async function(name,data){
+ await _sf(name,data);
+ try{if($('exsave')&&$('exsave').checked&&data instanceof Blob&&kindOf(name)){await saveExport(name,data);say($('st').textContent+' \u00b7 Na-save usab sa Dashboard \u2713')}}catch(e){say($('st').textContent+' \u00b7 (Wala ma-save sa Dashboard: '+e.message+')')}};
+
+// ---- Events ----
+function view(v){$('viewEd').hidden=v!=='ed';$('viewLib').hidden=v!=='lib';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='lib')refresh().catch(e=>say('Dili ma-abli ang Dashboard: '+e.message));window.scrollTo(0,0)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.v));
+['q','fs','fy','fm','so'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',render));
+$('lreset').onclick=()=>{['q','fs','fy','fm'].forEach(id=>$(id).value='');$('so').value='new';render()};
+$('ladd').onclick=()=>$('lfile').click();
+$('lfile').onchange=e=>{stageFiles(e.target.files);e.target.value=''};
+$('lbk').onclick=backup;$('lrs').onclick=()=>$('lrf').click();
+$('lrf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)};
+$('lbo').onclick=()=>{const l=[...SEL].map(songAt).filter(Boolean);SEL.clear();openSongs(l);render()};
+$('lbc').onclick=()=>{SEL.clear();render()};
+$('lstage').addEventListener('input',e=>{const f=e.target.dataset.f,box=e.target.closest('.stg');if(f&&box)STAGE[+box.dataset.i][f]=e.target.value});
+$('lstage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='stok')saveStage();else if(b.id==='stno'){STAGE=[];renderStage()}
+ else if(b.dataset.act==='rs'){STAGE.splice(+b.closest('.stg').dataset.i,1);renderStage()}});
+$('lres').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.target.checked?SEL.add(k):SEL.delete(k);updBulk()});
+$('lres').addEventListener('click',async e=>{const b=e.target.closest('button'),box=e.target.closest('.rec');if(!b||!box)return;
+ const id=+box.dataset.id,r=DB.find(x=>x.id===id);if(!r)return;const a=b.dataset.act;
+ if(a==='dl')dlBlob(r.name,r.blob);
+ else if(a==='so'){const s=r.songs[+b.dataset.i];if(s)openSongs([s])}
+ else if(a==='oa')openSongs(r.songs||[]);
+ else if(a==='ei'){editId=id;render()}
+ else if(a==='cx'){editId=null;render()}
+ else if(a==='sv'){const g=f=>box.querySelector('[data-f="'+f+'"]').value;const date=g('date');await dbPut({...r,title:g('title').trim()||r.name,singer:g('singer').trim(),date,...ym(date)});editId=null;await refresh()}
+ else if(a==='rm'){if(b.dataset.arm){await dbDel(id);[...SEL].forEach(k=>{if(k.startsWith(id+':'))SEL.delete(k)});await refresh();say('Napapas na: '+r.name)}else{b.dataset.arm=1;b.textContent='Sigurado? I-click usab';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Papas'}},3500)}}});
+$('fm').innerHTML='<option value="">Tanang bulan</option>'+MN.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
+dbAll().then(()=>refresh()).catch(()=>{});
+})();
 </script>
 </body>
 </html>
