@@ -147,7 +147,7 @@ main[hidden]{display:none}
 <label>Singer / artist<select id="fs"></select></label>
 <label>Tuig<select id="fy"></select></label>
 <label>Bulan<select id="fm"></select></label>
-<label>Han-ay<select id="so"><option value="new">Pinakabag-o</option><option value="old">Pinakadaan</option><option value="t">Titulo A\u2013Z</option></select></label>
+<label>Han-ay<select id="so"><option value="new">Bag-ong bulan una (nagsunod ang petsa)</option><option value="old">Pinakadaan nga petsa una</option><option value="t">Titulo A\u2013Z</option></select></label>
 <button class="btn alt" id="lreset">I-reset ang pangita</button>
 </div>
 <div class="bar">
@@ -624,7 +624,7 @@ function reconcile(res){return syncQ(async()=>{
   }catch(e){fails++;lastErr=e&&e.message||''}}
  if(changed)await refresh();
  LASTSYNC=Date.now();
- cst('\u2601 Naka-sync \u00b7 '+R.size+' ka file online'+(res.fresh?'':' (gikan sa site cache)')
+ cst('\u2601 Naka-sync '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' \u00b7 '+R.size+' ka file online'+(res.fresh?'':' (gikan sa site cache)')
   +(pend?' \u00b7 '+pend+' ka file sa device ang wala pa ma-upload (i-setup ang \u2699 token sa laptop)':'')
   +(fails?' \u00b7 '+fails+' ang naay error'+(lastErr?': '+lastErr:''):''))})}
 async function syncNow(){
@@ -712,7 +712,10 @@ function results(){
   const h=H.get(r.id)||{m:'',t:'',s:[]},S=r.songs||[];
   if(S.length){const ss=[];S.forEach((s,i)=>{if(fs&&(r.singer||'').trim()!==fs&&s.artist!==fs)return;if(q.every(t=>h.m.includes(t)||h.s[i].includes(t)))ss.push(i)});if(ss.length)out.push({r,ss})}
   else{if(fs&&(r.singer||'').trim()!==fs)return;if(q.every(t=>h.m.includes(t)||h.t.includes(t)))out.push({r,ss:[]})}});
- out.sort((a,b)=>so==='t'?(a.r.title||'').localeCompare(b.r.title||''):so==='old'?(a.r.date||'').localeCompare(b.r.date||'')||a.r.id-b.r.id:(b.r.date||'').localeCompare(a.r.date||'')||b.r.id-a.r.id);
+ out.sort((a,b)=>{const da=a.r.date||'',db=b.r.date||'';
+  if(so==='t')return(a.r.title||'').localeCompare(b.r.title||'');
+  if(so==='old')return da.localeCompare(db)||a.r.id-b.r.id;
+  return db.slice(0,7).localeCompare(da.slice(0,7))||da.localeCompare(db)||a.r.id-b.r.id});
  return out}
 function snippet(s,q){ // ipakita kung asa sa sulod sa kanta ang nakit-an
  const hit=q.filter(t=>!norm(s.title+' '+s.artist).includes(t));if(!hit.length)return '';
