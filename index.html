@@ -577,28 +577,38 @@ async function updIndex(fn){
   if(r.ok)return;if(r.status===409||r.status===422)continue;
   throw new Error(r.status===401||r.status===403||r.status===404?'Sayop o kulang ang permiso sa token ('+r.status+')':'GitHub '+r.status)}
  throw new Error('Nag-conflict ang sync, sulayi usab')}
-async function putBlob(path,u8){
+async function putBlob(path,u8,isNew){
+ const content=u8b64(u8),err=r=>new Error(r.status===401||r.status===403||r.status===404?'Sayop o kulang ang permiso sa token ('+r.status+')':'Wala ma-upload ('+r.status+')');
+ let r;
+ if(isNew){r=await gh(path,{method:'PUT',body:{message:'Dashboard file',content}});if(r.ok)return;if(r.status!==422&&r.status!==409)throw err(r)}
  let sha;const g=await gh(path);if(g.ok){try{sha=(await g.json()).sha}catch(e){}}
- const body={message:'Dashboard file',content:u8b64(u8)};if(sha)body.sha=sha;
- const r=await gh(path,{method:'PUT',body});if(!r.ok)throw new Error(r.status===401||r.status===403||r.status===404?'Sayop o kulang ang permiso sa token ('+r.status+')':'Wala ma-upload ('+r.status+')')}
+ const body={message:'Dashboard file',content};if(sha)body.sha=sha;
+ r=await gh(path,{method:'PUT',body});if(!r.ok)throw err(r)}
 async function delBlob(path){const g=await gh(path);if(!g.ok)return;const sha=(await g.json()).sha;await gh(path,{method:'DELETE',body:{message:'Dashboard delete',sha}})}
 async function getBlob(d){const type=MIME[d.type]||'';
  try{const r=await fetch(d.fp+'?t='+d.mt,{cache:'no-store'});if(r.ok)return new Blob([await r.arrayBuffer()],{type})}catch(e){}
  const r=await gh(d.fp,{raw:1});if(!r.ok)throw new Error('HTTP '+r.status);return new Blob([await r.arrayBuffer()],{type})}
 function metaOf(r){const{blob,id,cl,...m}=r;const o=JSON.parse(JSON.stringify(m));
  if(o.source!=='export'){delete o.songs;delete o.text;delete o.parsed}return o}
-async function pushRec(r){
- if(!ON||!r.uid||!r.blob)return;if(!GH.t)throw new Error('NOTOKEN');
- let fp=r.fp;
- if(!fp||r.asz!==r.blob.size){fp='library/files/'+r.uid+'.'+r.type;await putBlob(fp,new Uint8Array(await r.blob.arrayBuffer()))}
- const nr={...r,fp,asz:r.blob.size};
- await updIndex(list=>{const m=metaOf(nr),i=list.findIndex(x=>x.uid===r.uid);if(i<0)list.push(m);else list[i]=m;return list});
- const cur=await dbGet(r.id);if(cur&&cur.mt===r.mt)await dbRaw({...cur,fp,asz:nr.asz,cl:1})}
+const PEND=new Map();let FT=null,HOLD=0;
+function queuePush(rec){if(!ON||!rec.uid||!rec.blob)return;PEND.set(rec.uid,rec);schedFlush()}
+function schedFlush(){clearTimeout(FT);if(HOLD>0)return;FT=setTimeout(flushPush,1200)}
+function flushPush(){
+ if(!PEND.size)return Promise.resolve();const recs=[...PEND.values()];PEND.clear();
+ return syncQ(async()=>{
+  if(!GH.t)throw new Error('NOTOKEN');
+  let n=0;
+  for(const r of recs){
+   if(!r.fp||r.asz!==r.blob.size){n++;cst('\u2601 Ginaupload online\u2026 '+n+' ka file');
+    const isNew=!r.fp,fp='library/files/'+r.uid+'.'+r.type;await putBlob(fp,new Uint8Array(await r.blob.arrayBuffer()),isNew);r.fp=fp;r.asz=r.blob.size}}
+  await updIndex(list=>{recs.forEach(r=>{const m=metaOf(r),k=list.findIndex(x=>x.uid===r.uid);if(k<0)list.push(m);else list[k]=m});return list});
+  for(const r of recs){const cur=await dbGet(r.id);if(cur&&cur.mt===r.mt)await dbRaw({...cur,fp:r.fp,asz:r.asz,cl:1})}
+ }).then(()=>cst('\u2601 Na-sync online ('+recs.length+' ka file)')).catch(pushErr)}
 const pushErr=e=>cst(e&&e.message==='NOTOKEN'?'\u2601 Na-save sa device; wala pa ma-upload online. I-setup ang \u2699 token sa laptop.':'\u2601 Wala ma-sync: '+((e&&e.message)||'error'));
 const dbPut=async r=>{
  r={...r,uid:r.uid||uidNew(),mt:Date.now()};
  const id=await dbRaw(r);
- if(ON){const rec={...r,id};syncQ(()=>pushRec(rec)).then(()=>cst('\u2601 Na-sync online')).catch(pushErr)}
+ if(ON)queuePush({...r,id});
  return id};
 const dbDel=async id=>{const r=await dbGet(id);await dbDelRaw(id);
  if(ON&&r&&r.uid&&r.cl)syncQ(async()=>{if(!GH.t)throw new Error('NOTOKEN');await updIndex(l=>l.filter(x=>x.uid!==r.uid));if(r.fp)await delBlob(r.fp)}).catch(e=>cst(e&&e.message==='NOTOKEN'?'\u2601 Napapas sa device ra; kinahanglan ang token sa laptop aron mapapas online.':'\u2601 Wala mapapas online: '+((e&&e.message)||'error')))};
@@ -614,14 +624,14 @@ function reconcile(res){return syncQ(async()=>{
     await dbRaw({...d,blob:await getBlob(d),cl:1});changed=true}
    else if(d.mt>(l.mt||0)){const same=d.fp===l.fp;
     await dbRaw({...l,...d,id:l.id,blob:same?l.blob:await getBlob(d),...(same||d.source==='export'?{}:{songs:[],text:'',parsed:false}),cl:1});changed=true}
-   else if((l.mt||0)>d.mt){if(canPush)await pushRec(l);else pend++}
+   else if((l.mt||0)>d.mt){if(canPush)queuePush(l);else pend++}
    else if(!l.cl)await dbRaw({...l,cl:1})
   }catch(e){fails++;lastErr=e&&e.message||''}}
  for(const l of L){
   if(l.uid&&R.has(l.uid))continue;
   try{
    if(l.uid&&l.cl){if(res.fresh){await dbDelRaw(l.id);changed=true}continue}
-   if(canPush){const nl=l.uid?l:{...l,uid:uidNew(),mt:l.mt||Date.now()};if(!l.uid)await dbRaw(nl);await pushRec(nl)}else pend++
+   if(canPush){const nl=l.uid?l:{...l,uid:uidNew(),mt:l.mt||Date.now()};if(!l.uid)await dbRaw(nl);queuePush(nl)}else pend++
   }catch(e){fails++;lastErr=e&&e.message||''}}
  if(changed)await refresh();
  LASTSYNC=Date.now();
@@ -744,7 +754,6 @@ function render(){
  if(so==='t'){L.forEach(o=>{out+=recHTML(o,q)})}
  else{
   const years=[];L.forEach(o=>{const y=o.r.year||0;let G=years.find(x=>x.y===y);if(!G){G={y,items:[]};years.push(G)}G.items.push(o)});
-  if(!YINIT&&years.length){YINIT=true;YO.add(Math.max(...years.map(g=>g.y)))}
   const force=!!(q.length||$('fs').value||$('fy').value||$('fm').value);
   years.forEach(G=>{const open=force||YO.has(G.y);
    out+='<button class="yh'+(open?' on':'')+'" data-y="'+G.y+'"><span>'+(open?'\u25BE':'\u25B8')+'</span><span>'+(G.y||'Walay petsa')+'</span><span class="ycn">'+G.items.length+' ka file</span></button>';
@@ -775,11 +784,13 @@ async function stageFiles(files){
 async function saveStage(){
  const btn=$('stok');if(btn)btn.disabled=true;let n=0,ns=0;
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- for(const s of STAGE){
-  say('Ginabasa ang mga kanta sa '+s.file.name+'…');const kind=kindOf(s.file.name),p=await parseFile(s.file,kind,s.title||guessTitle(s.file.name));
+ HOLD++;const items=STAGE.slice();let k=0,dn=0;
+ const worker=async()=>{while(k<items.length){const s=items[k++];
+  say('Ginabasa ang mga kanta\u2026 ('+(dn+1)+'/'+items.length+') '+s.file.name);const kind=kindOf(s.file.name),p=await parseFile(s.file,kind,s.title||guessTitle(s.file.name));
   const old=DB.find(r=>r.name===s.file.name&&r.size===s.file.size);
-  await dbPut({...(old||{}),name:s.file.name,type:kind,size:s.file.size,blob:s.file,title:s.title.trim()||guessTitle(s.file.name),singer:s.singer.trim(),date:s.date,...ym(s.date),songs:p.songs,text:p.text||'',parsed:true,added:Date.now()});n++;ns+=p.songs.length}
- STAGE=[];renderStage();await refresh();say('Na-save sa Dashboard ang '+n+' ka file ('+ns+' ka kanta ang na-index).')}
+  await dbPut({...(old||{}),name:s.file.name,type:kind,size:s.file.size,blob:s.file,title:s.title.trim()||guessTitle(s.file.name),singer:s.singer.trim(),date:s.date,...ym(s.date),songs:p.songs,text:p.text||'',parsed:true,added:Date.now()});n++;dn++;ns+=p.songs.length}};
+ try{await Promise.all([worker(),worker(),worker()])}finally{HOLD--}
+ STAGE=[];renderStage();await refresh();say('Na-save sa Dashboard ang '+n+' ka file ('+ns+' ka kanta ang na-index).'+(ON?' Ginaupload online sa background\u2026':''));schedFlush()}
 
 // ---- Backup / Restore ----
 const toData=b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});
