@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ceb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jesus’ Love Fellowship Chord Editor and Translator</title>
+<meta name="claude:search" content="Chord chart editor and transposer for Jesus’ Love Fellowship worship team. Edit chord sheets, transpose (translate) chords to another key, save songs, and import old Word (.docx) and PDF chord files. Similar to a church chord chart or lead sheet maker.">
+<style>
+:root{--bg:#fffaf0;--card:#fff;--ink:#2a1b1b;--mut:#7a6666;--red:#c62828;--red2:#e57368;--sun:#fdf3a8;--line:#ecdcd0;--chord:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1414;--card:#261b1b;--ink:#f6e9e4;--mut:#b99d98;--red:#ff7a70;--red2:#e57368;--sun:#4a4320;--line:#3d2c2a;--chord:#ff8f84}}
+:root[data-theme="dark"]{--bg:#1b1414;--card:#261b1b;--ink:#f6e9e4;--mut:#b99d98;--red:#ff7a70;--red2:#e57368;--sun:#4a4320;--line:#3d2c2a;--chord:#ff8f84}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(90deg,var(--sun),transparent 70%);border-bottom:2px solid var(--red)}
+header img{width:56px;height:56px;border-radius:50%}
+h1{font-size:19px;margin:0;color:var(--red);line-height:1.2}
+header small{color:var(--mut)}
+main{display:grid;grid-template-columns:230px 1fr;gap:14px;padding:14px;max-width:1300px;margin:auto}
+aside,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+aside h3{margin:0 0 8px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+#list{list-style:none;margin:0 0 10px;padding:0;max-height:48vh;overflow:auto}
+#list li{padding:8px 10px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+#list li.on{background:var(--sun);font-weight:600}
+#list li button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--red);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
+.btn.alt{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+aside .btn{width:100%;margin-bottom:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.bar label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+.bar input,.bar select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+#title{min-width:220px;font-weight:600}
+.sh{display:flex;align-items:center;gap:6px}.sh span{min-width:34px;text-align:center;font-weight:700}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea{width:100%;min-height:62vh;resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#pv{min-height:62vh;background:#fff;color:#222;border:1px solid var(--line);border-radius:10px;padding:14px;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-x:auto}
+#pv b.c{color:#c62828}#pv .sec{font-weight:700;background:#fdf3a8;padding:0 4px;border-radius:4px}
+.cap{font-size:12px;color:var(--mut);margin:0 0 4px}
+#pick{margin-bottom:12px}#pick[hidden]{display:none}#pick label{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}#pick small{color:var(--mut)}
+#st{display:none;margin:0 0 12px;padding:9px 12px;border-radius:8px;background:var(--sun);border:1px solid var(--red2);font-size:14px}#st.on{display:block}
+#msg{color:var(--mut);font-size:13px;margin-top:8px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
+@media(max-width:860px){main{grid-template-columns:1fr}.split{grid-template-columns:1fr}#list{max-height:25vh}}
+@media print{header,aside,.bar,.cap,#ed,#msg,footer{display:none!important}main{display:block;padding:0}.card,.split{border:0;padding:0;display:block}#pv{border:0;min-height:0}}
+</style>
+</head>
+<body>
+<header>
+<img id="logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACgAKADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6pooooAKKKKACiiigAooooAK4X42/8k41P/eh/wDRi13Vec/FfUo9X+FF7fQxzRxytFhZk2uMSgcjt0rKt8D9Dty1P61Sf96P5nQ/DX/kQdA/68o/5V0tc18Nf+RB0D/ryj/lXS1UPhRjiv40/V/mFFFFWYBRRRQAUUUUAFFFFABRRRQAUUUUAFFV73ULTTo0kvLmG3R3WJWkcKGdjgKM9yayvGdhqmqeH7i20m6FtcsyEsZDHuQMCy7wCUyMjcOlJsuEOaSTdk+pp6lenT9PubxYJJzBE0nlJjc+BnAz34rD0fxeNU12CzCRizv9OS/sZQTuk5w6ntkZXp6mo/AfiaTxJY3SS20KrZSi3WeCdp4ZxtByrsAWI6E+tGjeCNM8P6mt7Fd3s4gWRLS2lkBitFkOXCADPJ9ScCsZ1VFKTdkdKpwp88Kq95bf193yuZF5rNxovxJjjvb1ruG/aO3tbWC8ANqGXkvb4+YEgnfnjNT/ABsGPhxqf+9D/wCjFrrGW3Nx9p+yw+fjb5pQb8emeuK4z4zzs/w71JTjBaL/ANGLXFPH0bOCd7nVg3z4qi0rWcV+JufDX/kQNA/68o/5Uzxbq8tvrfhvS4Lv7Kby8aSZtwXdDGhLLz6kqKi+HNw6eBNBAAwLKP8AlWxqGnaZrIjGp6ba3YjO5POjD7D6jPT8KqOYUWuW9mYVVy4ibkrq7/U1c4FZVv4r0K61R9Jg1aykv0JDW6yguCOox6j0q+7CeCSNHKMykBh1Ukda8wsPCmumw0Xw2/h+G0Om3kdxLrKyoRIqPuLIB8+9+hz6muz2qaThqjPD0ITT53a3p9+u/otdT1Wis7W9dtdBt4JroSET3EdtGsa5ZndsDj9foDWgrBhwQeccVrc5nFpX6C0UUUyQooooAKKKKACobq9trII1zPFAsjiNDI4UMx6KM9z6VNVPVtHsddsZLHUbaO5tpBhkcfqPQj1HNJ+Q42uubYwvHvhSfxJYw3Om3BtdX08tLZTcEBiMFSDkcjocZBwat+FZtXOjRtrtslrNwscJl82UIAAPMboXJyTjjmovB1nq2k6TPbavNJII7mRbTzpBJKLcHCB2H3j1PrgjNajuZDk15uMxkaHw/E/61OuUny+xdmk9GLuAQJGqxoOiqMCm4oor56pVnUfNN3YkkgrivjL/AMk91H/fi/8ARi12tcV8ZP8Aknuo/wC9F/6MWlT+JHbl/wDvVP8AxL8zU+Hf/Ii6F/15x/yroa574d/8iLoX/XnH/KuhpT+JmWJ/jT9X+YdDU0dwVIDcioaKujWnSlzQZzuKe5jeLvCU/i+60vGqzWFpZSNO/wBnGJXcjauG6LgFuevPFa2laTpfhTSzbWirbWkW6V3kkJ56s7Mx5PqTUsUpjb2rmPG/hXVfFuo2NuL2RNFKMZo4yoKTA7kdlP8ArFOMbPxr6PCYuNZNpe8VFufLSnK0F/w/zfY6+zvLfULWK6tJo54JVDxyRtlXU9CDU1UdG0Wy0G0Nnp8IggLtJ5ak7QzHJwOwz2HAq9Xer9Tkla75dgooopknB/8AC7/A/wD0E5v/AAGk/wAKP+F3+B/+gnN/4DSf4Vs/8K58If8AQt6X/wB+Fo/4Vz4Q/wChb0v/AL8LWFq3dHqc+Xfyz+9f5GN/wu/wP/0E5v8AwGk/wo/4Xf4H/wCgnN/4DSf4Vs/8K58If9C3pf8A34Worj4e+EETjw3peT/0wWs6s6lODnJqyGpZc3bln96/yMOb41+CpG/5Cc2P+vaT/Cox8Z/BX/QSm/8AAaT/AArY/wCEA8J/9C7pn/fgUf8ACv8Awn/0Lumf9+BXzVSpCpJzle7OhSwC0UZ/ev8AIyP+F0eCv+gnN/4DSf4Uf8Lo8Ff9BOb/AMBpP8K1/wDhX/hP/oXNM/78Cj/hX/hP/oXNM/78CovT8w5sB/LP71/kZH/C6PBX/QTm/wDAaT/CuY+JHxM8MeI/B95punX0kt1K0ZRGgdQcOCeSMdBXff8ACv8Awn/0Lmmf9+BXJfFTwh4f0rwRfXdjotja3CNEFliiCsMuAefpVQcOZWudWClgvrFPljK911Xf0GeDvit4T0jwrpWn3l/Klxb2yRyKLd2AYDnkCtn/AIXP4K/6CU3/AIDSf4VF4H8FeG77wfo91daFp888tqjSSPCCzNjkk1uf8K/8J/8AQuaZ/wB+BSlyXd7mdeWB9rK8Z3u+q7+hkf8AC5/BX/QTm/8AAaT/AAo/4XP4K/6Cc3/gNJ/hWv8A8K/8J/8AQuaZ/wB+BR/wr/wn/wBC5pn/AH4FK9PzMebAfyz+9f5GR/wufwV/0Epv/AaT/CpYPjZ4KjyDqc2P+vaT/CtL/hX/AIT/AOhc0z/vwKP+Ff8AhP8A6F3TP+/ArSjWjSmpxvcTeAas4z+9f5FL/heHgf8A6Cc3/gNJ/hR/wvDwP/0E5f8AwGk/wrYi+HnhCRAf+Eb0v/vwtO/4Vz4Q/wChb0v/AL8LX00JVZxUk1ZmDll38s/vX+Rjf8Lw8D/9BOb/AMBpP8KP+F3+B/8AoJzf+A0n+FbP/CufCH/Qt6X/AN+Fo/4Vz4Q/6FvS/wDvwtVat3QufLv5Z/ev8jo6KKK3PLCqty2ZMelWqpTcytXl5tO1FLuzSluMrkvGvjseF5orS3tluLqRfMO9iFRc4HTqTg11tea/E+PQ7i+iMt+8GoxxhWRIi4KZyN3TB5P518/SScrM9XL6cKldRqJteX/AOr8H+K4/FVjJN5PkTwsFljzkc9CD6Gt+vLvD3iLR/C2hyDS5Hvr6eQGXzUMYXA449Pxro/CfjeTXLw2N3BHFMVLRtHnDY6jB71U6T1a2NMVgZpzqU4tQXf8Aq5neIfii2lavLY2djHcJbtskd3ILMOoGP50z4l6rDrfwpudQgBVJvKO1uqnzACPwOa5vxdD4dn1+ea11WVfMkJnVLcuqt3KnIzzWr4ovdDufAlv4f0yeSaGfGZBwy7WDHcD0JPateRe7ZHoww1KMqE6cXe6vo/VnTeENRh0n4baVf3GfKgsEdgOp46CsjRfiqdQ1aK0u7BIIJ3CI6OSUJOBn1qDw3r2lt4Tk8P6sfItrW1EQlzkug4HH97OK5zw9B4bt9dhmu9Wma3ikDR7rYoGIPG45OBmkqa15kRDCU26zrQbd3a1/0PbK5rxp4zTwrFAkcAuLqfJVGOFVR1JqXxX4rXw9bw+VGs9xPkoCflCjua4DxBrtn4ptFfVs2V3bZ8qWCMurg9VZc5HrnNZ06TerWhxYHBSqONSpG8P6+Z3PgvxmviqOaOS3FvdQYLKpyrKe4/wrpq8++F40S3a4jtb559QlUF1eMphB2XrnrzXoNTVSUrIwx1OEK8o000vP/gk0MjrFJ5ah3AJVScZPpntXHP4n8dDVY4ZPDVnBapJAZvLkedmjd9rbWAC5UDJ9BXYWpw5+lc9ffFPwnp9xPbzajKZbdnWRY7aVtpQ4bkLjjvX0OXz5sPG7tY5aUZOTUafN9+n3HWUUyGVJ4kljOUdQyn1Bp9emcQUUUUAFUpuJW+tXaqXIxLn1rys3jein2ZpSepFXiHxB/wCRw1H/AHk/9AWvb68u+LmlxwX1nqUa4a4UxyehK4wfyP6V4eHdpHvZLUUcSk+qa/U5TQLSK8mnjmvIrRVj3K8udrNkfLxz3P5V13hiPTNFebU5dSt7q5iQrFbwk5JPGeQK4yzUrACR94kj+VXrBTJewxgqpkcJlugycV2SjdH0OKpOomnKyGzaJE6sUdxIcnJOQTS2drAvhqe73lr2K62LbJgvKpC5wM9utXtWc6PNJC4E0iDOYTuQ/wDAhXSaBpMWnWELiP8AfzRrJI565YZx7DmqhHndkzGtieWEXfrdHJ3VjZp4Ye8N4jXrvGPsvR4lJ53ep6dOKqwaHGYQZnfew/h4212mvaLFqsCrgLMWCqwHJzxj865jSbhtRaKDZ5crcZf5U/76PApyjyuzYYfEOUJO/W78v6sdRrQ07xBoNjPJfQ2N1ajyQsxzvAAz059DnFcHq0f2dhEksc6YDGSPO36cgVseIbA6bfrbmaOY+UrlozlcnPANZM3+pcf7JrOEbLQvA01CKcZXi9kavwzz/wAJfa/9c5P/AEE17RXmvwi0uN2vtUdcuhEEZ9MjLf0r0quOu7zPAzmop4lpdEkS23+s/Cs2Dwx4cuUm8u1trgTNOZDv3/67HmjOeA2BkVpwJuVxkrkYyO1c1pfwr8MadbWqfYBJc2+D9rDNHLIwOdzFSMnNe/lsGqC03ueQpRV7ya9P+HR1sUSQxpFGoVEUKoHYDoKdQBiivTOUKKKKACoblNy7sdKmoIyMVjXpKrTcH1GnZ3M+sTxZ4Yi8U2MdrJO1u0UnmK6ru7EEY/Gt2RDGxFNr5BqVOVnujtp1JQkpwdmjyzxb4SXw5YWDQSNLGoMLuwwS2S2f1P5Vg2CguxI5A4r1Hx1YyX/h2dYo2kkjZZFVRknB5x+BNee2Wj3kenz3slvLGiSLGd6leoPPP4fnXZSqXjqfTYDF89D95LW9vvG9K6C0fUkt7aWJUuY3jwySPtaPBwMH0Ix+Vc+a7OLiFABjCj+VdVKN3crGSSS0MyVdSuJ2lnWO1gto3mXY+4u4B2jP45/CsDtjtXZyLvjZMZ3AjHrXGFSpKsCCOCD2oqxs7iwkr3Kt+g8tWA6HGan8O+Hn8S3r2Ym8lBGWeTGdo6Dj61fj0i4vtDv7mKJ5PKMe0KMknPOPoDW/8NNNnt1vrmeCSIvtjXepXIGSev4Vz1J8sXYvE4xU6M3B+8tPyOh8L+HIvDGmfYo5mnLSGRpGXGSfb8K16Kkhj3vz0HWuOnCVWait2fKVKjk3Ob1ZT8QaXearoFzp9jd/Y7i4UJ54zlFJG4jHIO3IHvVXSPDuraNfRlPEl5e6cAQ1texrJIOONsowfzzXNan4l8RXU3iK/wBN1XT9PtdBlaL7HPCHNxsQMWdsgoGzhcV3mkXx1PSrO+aJoTcwJMY26puUHB+ma+spRikox6CqRqUqdnaz/VLuu3Yt0UUVucYUUUUAFFFFAEc0QkX0I6VUIKnBGDV+mSxLIPQ+teXj8B7b34fF+ZpCdtGUqqavb/a9MuoSMl4mA+uOKuvG0ZwR+NN68V884yhK0lZnRGVmmjyTTYPteoWsJHEkqqfpnmuxuIjDPJGRjaxFXrHwhYWGoLexPMzIxZEYjap/Kl12PbPG4H3lwfwr0MPXTqcq6nr1cZGtVSjtYoW8bTTxovUsK5rxRb/ZtevFAwGfePxGa7TQowZ5HI+6uPzp2r+FbLWboXMzzI4UKdhGGA/CliKyVSz6CpYuNGteW1h3hO3+zaBajGC6mQ/ic/yxWxUUEKW0EcMYwkahVHoBU8cTSHpgetcMYSqztFXbPLq1OaTm+oiIZDgVjeIvHWj+E5beG7MsokkEUn2cCR4WIyu9Ad2GGcEA0uqeMbPRfEFtojxopeL7RPcTTpDHDGSVB+Y/MSR0FZfjLwDaeJ9e0jWFtYrlVPkXREpRvKILJKjD+JWxj1Br6DCYT2EW1rL8h0oQc19YuotNlyDSfBHj24/tmK1stSmiIR5MEMCOQsi8ZI9GFdcAFAAAAHYVHBbpbptXr/ExAyxx1Pqakr0oxsclSo5aXdltd3sFFFFUZhRRRQAUUUUAFFFFAAQCORUL2qt0OKmorGrh6dVWmrjUmtio1s69MGuZ8f6ivh7w9Nq80DyrbMuUUgFtzBev412NcL8bP+Scan/vRf8Aoxa4J5bTp3qQbVjuwEufEU4S2bS/E0vB7/2loVpqkcbIt9EswRjygI6Vui2c9cCsX4a/8iBoH/XlH/KuX8b+M5rXxlpmmIEt0sL22kctMwkullBUhIwMMihuSTwRSeX0n+8m27lypzrYidOHS/4HePe2FvqVvpss2Lu4jeWKMg/Oq43YPTjI4rjPG/i/XNL1STSrCwuHu1MV7ZfZlDLdQL/rkkJ6Y9ueVrpfE+h3OpzaTfWDRpe6deLMrSEgNERtkXj1Un8QK0rvR7K/vLO8uId1xZOzwOCQULLtPTqCOx4rthQjBctNWMKVSnBxnNc2j08+ny2/Eyb3TdK8eaDDeQLbE3UG62u5LdJXhVhzgMDg9R9a2NI0yHRtLtNNty5htYlhQucsVUYGT61ZjijhQJGioqjAVRgCnVuo21MJVG1yLYKKKKozCiiigAooooAKKKKACiiigAooooAK4X42/wDJONT/AN6H/wBGLXdVwvxt/wCScan/AL0P/oxayrfw5eh25d/vdL/EvzNX4a/8iBoH/XlH/KuiMEbSCQxoXAwGI5A+tc78Nf8AkQdA/wCvKP8AlXS1VP4UZYr+NP1f5gKKKKs5wooooAKKKKACiiigD//Z" alt="Jesus’ Love Fellowship logo">
+<div><h1>Jesus’ Love Fellowship<br>Chord Editor and Translator</h1><small id="net" style="display:block;font-weight:600"></small><small>Design by RJ Loloy</small></div>
+</header>
+<main>
+<aside>
+<h3>Mga kanta</h3>
+<ul id="list"></ul>
+<div class="cap"><a href="#" id="sall">Pili tanan</a> · <a href="#" id="snone">Wala</a></div><div class="cap" id="selinfo"></div>
+<button class="btn" id="new">+ Bag-ong kanta</button>
+<button class="btn alt" id="imp">Mag-attach og Word / PDF / Larawan</button>
+<button class="btn alt" id="clrsel">Papas ang napili</button>
+<button class="btn alt" id="clrall">Papas tanan nga kanta</button>
+<input type="file" id="file" accept=".docx,.pdf,.txt,.jpg,.jpeg,.png,.webp,image/*" multiple hidden>
+<div id="msg">I-attach ang daan nga .docx, .pdf, .txt, o larawan (.jpg/.png/screenshot). Pwede pud i-paste (Ctrl+V) ang screenshot.</div>
+</aside>
+<section class="card">
+<div class="bar">
+<label>Titulo<input id="title" placeholder="Ngalan sa kanta"></label>
+<label>Orihinal nga key<select id="from"></select></label>
+<label>I-translate sa key<select id="to"></select></label>
+<label>Transpose<div class="sh"><button class="btn alt" id="dn">−</button><span id="sv">0</span><button class="btn alt" id="up">+</button></div></label>
+<label>Notasyon<select id="acc"><option value="a">Auto (sumala sa key)</option><option value="s">Sharps (#)</option><option value="f">Flats (b)</option></select></label>
+<button class="btn" id="apply">I-apply sa editor</button>
+<button class="btn alt" id="fix" title="Ayuhon ang sobra nga espasyo sa tanang kanta">Ayuha ang spacing</button>
+<label>Time signature<select id="ts"><option value="auto">Auto (basa sa file)</option><option value="">Wala (| lang)</option><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select></label>
+<label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px"><input type="checkbox" id="co" checked> Chords lang (tangtangon ang lyrics)</label>
+<label>Ngalan sa export<input id="exname" value="Praise and Worship Team" readonly style="opacity:.85;cursor:not-allowed"></label>
+<label>Petsa<input type="date" id="exdate"></label>
+<button class="btn" id="xw">Export Word (.docx)</button>
+<button class="btn" id="xp">Export PDF</button>
+<button class="btn alt" id="dl">.txt</button>
+<button class="btn alt" id="cp">Copy</button>
+</div>
+<div id="st" role="status"></div>
+<div id="pick" class="card" hidden></div>
+<div class="split">
+<div><p class="cap">Editor (i-type o i-edit ang chords dinhi)</p><textarea id="ed" spellcheck="false"></textarea></div>
+<div><p class="cap">Preview (translated nga chords)</p><div id="pv"></div></div>
+</div>
+</section>
+</main>
+<footer>Jesus’ Love Fellowship Chord Editor and Translator · Design by RJ Loloy · I-attach ang daan nga file o larawan → i-translate → Export Word o PDF</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ===== Offline mode: i-cache ang mga library sa browser (IndexedDB) =====
+const LIBS=[
+ {u:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',g:()=>window.JSZip},
+ {u:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',g:()=>window.jspdf},
+ {u:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',g:()=>window.pdfjsLib}];
+const WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('jlf_libs',1);r.onupgradeneeded=()=>r.result.createObjectStore('l');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbGet=async k=>{try{const d=await idb();return await new Promise(res=>{const q=d.transaction('l').objectStore('l').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}};
+const idbSet=async(k,v)=>{try{const d=await idb();d.transaction('l','readwrite').objectStore('l').put(v,k)}catch(e){}};
+async function fetchLib(u){try{const r=await fetch(u);if(!r.ok)return null;const t=await r.text();if(t.length>1000){idbSet(u,t);return t}}catch(e){}return null}
+function inject(t){const e=document.createElement('script');e.textContent=t;document.head.appendChild(e)}
+async function ensureLibs(){
+ for(const l of LIBS){let have=l.g();
+  if(!have){const t=(navigator.onLine&&await fetchLib(l.u))||await idbGet(l.u);if(t){try{inject(t)}catch(e){}}}
+  else if(navigator.onLine&&!(await idbGet(l.u)))fetchLib(l.u)}
+ if(window.pdfjsLib&&!window.pdfjsWorker){const t=(navigator.onLine&&await fetchLib(WORKER))||await idbGet(WORKER);
+  if(t)pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}))}
+ else if(navigator.onLine&&window.pdfjsLib&&!(await idbGet(WORKER)))fetchLib(WORKER)}
+const LIBS_READY=new Promise(r=>{const go=()=>ensureLibs().catch(()=>{}).then(r);document.readyState==='complete'?go():addEventListener('load',go)});
+function netUI(){const n=document.getElementById('net');if(!n)return;const on=navigator.onLine;n.textContent=on?'● Online':'● Offline mode';n.style.color=on?'#2e7d32':'#e65100'}
+addEventListener('online',()=>{netUI();LIBS_READY.then(()=>ensureLibs())});addEventListener('offline',netUI);netUI();
+function loadScript(u){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=u;e.onload=res;e.onerror=()=>rej(new Error('wala ma-load'));document.head.appendChild(e)})}
+const NS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],NF=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const KEYS=['C','C#','Db','D','D#','Eb','E','F','F#','Gb','G','G#','Ab','A','A#','Bb','B'];
+const $=id=>document.getElementById(id);
+const idx=n=>{let i=NS.indexOf(n);return i<0?NF.indexOf(n):i};
+const CH=/(^|[\s|:(\[])([A-G][#b]?)((?:maj|min|dim|aug|sus|add|no|m|M|[0-9]|[#b]|\+|-)*)(?:\/([A-G][#b]?))?(?=$|[\s|:)\]])/g;
+const FULL=/^[A-G][#b]?(?:maj|min|dim|aug|sus|add|no|m|M|[0-9]|[#b]|\+|-)*(?:\/[A-G][#b]?)?$/;
+const SEC=/^\s*\[?(intro|verse|chorus|pre-?chorus|bridge|ending|outro|tag|interlude|instrumental|repeat|turnaround|ad-?\s?lib|solo|coda|refrain|vamp|hook|break|tempo|capo|bpm|play|stop|key)\b[^\n]*$/i;
+const KEEP=/\b(repeat|ad-?\s?lib|intro|verse|chorus|bridge|pre-?chorus|ending|outro|tag|interlude|instrumental|turnaround|solo|coda|vamp|refrain|hook|tempo|capo|bpm|play|time|x\d)\b/i;
+function lab(l){if(isChordLine(l))return false;const t=l.trim();return !!t&&(SEC.test(l)||KEEP.test(t)||(/:\s*$/.test(t)&&t.length<60))}
+let songs=[],cur=null,shift=0;
+let toPick=null;
+const FLATKEYS=['F','Bb','Eb','Ab','Db','Gb'],AUTOK=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+function flat(){const v=$('acc').value;if(v==='f')return true;if(v==='s')return false;
+ const t=(((idx(detectKey())+shift)%12)+12)%12,pk=toPick||(shift===0?detectKey():null);
+ if(pk&&idx(pk)===t)return FLATKEYS.includes(pk);return FLATKEYS.includes(AUTOK[t])}
+const tn=(n,k,mn)=>{const i=((idx(n)+k)%12+12)%12;if(mn&&(i===10||i===3)&&mixedOn())return NF[i];return (flat()?NF:NS)[i]};
+const targetPC=()=>(((idx(detectKey())+shift)%12)+12)%12;
+const mixedOn=()=>$('acc').value==='a'&&!flat()&&targetPC()===6;
+function mixedLine(line){if(!mixedOn()||!isChordLine(line))return line;
+ return line.replace(new RegExp(CH.source,'g'),(m,p,r,q,b)=>(/^(A#|D#)$/.test(r)&&/^(m(?!aj)|min)/.test(q))?p+NF[idx(r)]+q+(b?'/'+b:''):m)}
+function isChordLine(l){const t=l.replace(/[|:]/g,' ').trim().split(/\s+/).filter(Boolean);
+ return t.length>0&&t.some(x=>FULL.test(x))&&t.every(x=>FULL.test(x)||x==='/'||/^x\d+$/i.test(x)||/^[-–.]+$/.test(x))}
+function tLine(line,k){
+ if(!k)return mixedLine(line);
+ let out=line;
+ if(/key of/i.test(line))return line.replace(/(key of\s+)([A-G][#b]?)/i,(m,a,r)=>a+tn(r,k));
+ if(/\[[A-G]/.test(line)&&!isChordLine(line))return line.replace(/\[([A-G][^\]]*)\]/g,(m,c)=>FULL.test(c)?'['+c.replace(/[A-G][#b]?/g,x=>tn(x,k))+']':m);
+ if(!isChordLine(line))return line;
+ const re=new RegExp(CH.source,'g');let m,res='',last=0,pad=0;
+ const adj=seg=>pad>0?seg.replace(/ +/,s=>s+' '.repeat(pad)):pad<0?seg.replace(/ {2,}/,s=>' '.repeat(Math.max(1,s.length+pad))):seg;
+ while((m=re.exec(line))){const st=m.index+m[1].length,old=m[0].length-m[1].length;
+  res+=adj(line.slice(last,st));
+  const nw=tn(m[2],k,/^(m(?!aj)|min)/.test(m[3]))+m[3]+(m[4]?'/'+tn(m[4],k):'');
+  res+=nw;pad=old-nw.length;last=st+old;re.lastIndex=last}
+ return res+adj(line.slice(last))}
+const transpose=(t,k)=>t.split('\n').map(l=>tLine(l,k)).join('\n');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function render(){
+ if(cur)cur.shift=shift;
+ const t=transpose($('ed').value,shift);
+ $('pv').innerHTML=(cur&&$('title').value?'<span class="sec" style="font-size:16px">'+esc($('title').value)+'</span>\n\n':'')+compress(co()?chordsOnly(body(t)):body(t)).map(l=>{
+  let e=esc(l);
+  if(lab(l))return '<span class="sec">'+e+'</span>';
+  if(isChordLine(l))return e.replace(new RegExp(CH.source,'g'),(m,p)=>p+'<b class="c">'+m.slice(p.length)+'</b>');
+  return e.replace(/\[([A-G][^\]]*)\]/g,'<b class="c">[$1]</b>')}).join('\n');
+ $('sv').textContent=(shift>0?'+':'')+shift;
+ const f=detectKey();$('from').value=f;$('to').value=tn(f,shift);save()}
+function detectKey(){const t=$('ed').value;let m=t.match(/key of\s+([A-G][#b]?)/i);
+ if(!m){const ch=t.split('\n').find(isChordLine);if(ch){const c=ch.replace(/[|:]/g,' ').trim().split(/\s+/).find(x=>FULL.test(x));if(c)m=[0,c.match(/^[A-G][#b]?/)[0]]}}
+ let k=m?m[1]:'C';k=KEYS.includes(k)?k:(NF[idx(k)]||'C');return k}
+function save(){if(!cur)return;cur.title=$('title').value;cur.text=$('ed').value;
+ try{localStorage.setItem('jlf_songs',JSON.stringify(songs))}catch(e){}}
+function list(){$('list').innerHTML='';songs.forEach(s=>{const li=document.createElement('li');if(s===cur)li.className='on';
+ li.innerHTML='<input type="checkbox" title="Pili para i-export" '+(s.sel?'checked':'')+'><span style="flex:1">'+esc(s.title||'(walay titulo)')+'</span>';const cb=li.querySelector('input');cb.onclick=e=>{e.stopPropagation();s.sel=cb.checked;updSel()};const x=document.createElement('button');x.textContent='×';x.title='Papas';
+ x.onclick=e=>{e.stopPropagation();if(songs.length>1||true){songs=songs.filter(q=>q!==s);if(!songs.length)add('','');if(cur===s)open(songs[0]);else list();save()}};
+ li.appendChild(x);li.onclick=()=>open(s);$('list').appendChild(li)});updSel()}
+function open(s){save();cur=s;toPick=null;shift=s.shift||0;$('title').value=s.title;$('ed').value=s.text;list();render()}
+function add(title,text){const s={title,text};songs.push(s);open(s);return s}
+['from','to'].forEach(id=>KEYS.forEach(k=>{const o=document.createElement('option');o.value=o.textContent=k;$(id).appendChild(o)}));
+$('from').disabled=true;
+$('to').onchange=()=>{toPick=$('to').value;let d=((idx($('to').value)-idx($('from').value))%12+12)%12;shift=d>6?d-12:d;render()};
+$('up').onclick=()=>{toPick=null;shift=(shift+1>11)?0:shift+1;render()};$('dn').onclick=()=>{toPick=null;shift=(shift-1<-11)?0:shift-1;render()};
+$('acc').onchange=render;
+$('ed').oninput=()=>{render();save()};$('title').oninput=()=>{render();save();list()};
+$('apply').onclick=()=>{$('ed').value=transpose($('ed').value,shift);shift=0;save();render();$('msg').textContent='Na-apply na ang bag-ong key sa editor.'};
+$('fix').onclick=()=>{let n=0;songs.forEach(x=>{const t=cleanSpacing(x.text||'');if(t!==x.text){x.text=t;n++}});if(cur)$('ed').value=cur.text;render();list();say('Na-ayo ang spacing sa '+n+' ka kanta.')};
+$('new').onclick=()=>add('Bag-ong kanta','Intro: key of C\nVerse I:\nC / / / | G / / / | Am / / / | F / / / ||\n');
+let DL=null;try{claude.use('downloads').then(d=>{DL=d})}catch(e){}
+const fname=ext=>(($('title').value||'chords').replace(/[^\w\s\-.()]/g,'').trim()||'chords')+'.'+ext;
+function body(t){const L=t.split('\n'),tt=$('title').value.trim();if(tt&&L[0].trim().toLowerCase()===tt.toLowerCase()){L.shift();while(L[0]==='')L.shift()}return L}
+function say(t){$('msg').textContent=t;$('st').textContent=t;$('st').className='on'}
+async function saveFile(name,data){say('Gihimo ang '+name+'…');
+ try{if(!DL&&typeof claude!=='undefined')DL=await claude.use('downloads')}catch(e){}
+ if(!DL){try{const bl=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('Na-export: '+name+'. Susiha ang Downloads folder.')}catch(e){say('Dili ma-save: '+e.message+'. Pwede ra nimo i-Copy ang text.')}return}
+ try{await DL.save({filename:name,data});say('Na-export: '+name+'. Susiha ang Downloads folder.')}catch(e){const c=(e&&e.code)||'error';say(c==='declined'?'Gikansela ang pag-save.':'Wala ma-save ('+c+'): '+((e&&e.message)||''))}}
+const xe=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const logoB64=()=>$('logo').src.split(',')[1];
+$('dl').onclick=()=>saveFile(fname('txt'),($('title').value?$('title').value+'\n\n':'')+body(transpose($('ed').value,shift)).join('\n'));
+$('xp').onclick=async()=>{say('Naghimo og PDF…');try{
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),W=595,H=842,M=40;
+ const L=body(transpose($('ed').value,shift)),title=$('title').value||'Chord Chart';
+ const mx=Math.max(20,...L.map(l=>l.length));const fs=Math.max(6,Math.min(11,(W-2*M)/(0.6*mx))),lh=fs*1.55;
+ doc.addImage('data:image/jpeg;base64,'+logoB64(),'JPEG',M,M-8,48,48);
+ doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(198,40,40);doc.text('Jesus’ Love Fellowship',M+58,M+14);
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120);doc.text('Chord Chart',M+58,M+28);doc.text(metaLine(),W-M,M+28,{align:'right'});
+ doc.setDrawColor(198,40,40);doc.setLineWidth(1.2);doc.line(M,M+46,W-M,M+46);
+ let y=M+74;doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(30);doc.text(title,M,y);y+=lh*1.6;
+ for(const l of L){if(y>H-M-24){doc.addPage();y=M}
+  if(lab(l)){doc.setFont('courier','bold');doc.setFontSize(fs);doc.setFillColor(253,243,168);doc.rect(M-2,y-fs,l.length*fs*0.6+4,fs*1.25,'F');doc.setTextColor(30)}
+  else if(isChordLine(l)){doc.setFont('courier','bold');doc.setFontSize(fs);doc.setTextColor(198,40,40)}
+  else{doc.setFont('courier','normal');doc.setFontSize(fs);doc.setTextColor(30)}
+  doc.text(l,M,y);y+=lh}
+ const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(140);
+  doc.text('Jesus’ Love Fellowship Chord Editor and Translator · Design by RJ Loloy',M,H-24);doc.text(p+' / '+n,W-M,H-24,{align:'right'})}
+ await saveFile(fname('pdf'),doc.output('blob'))}catch(e){say('Wala ma-himo ang PDF: '+e.message)}};
+$('xw').onclick=async()=>{say('Naghimo og Word file…');try{
+ const L=body(transpose($('ed').value,shift)),title=$('title').value||'Chord Chart';
+ const mx=Math.max(20,...L.map(l=>l.length));const hp=Math.floor(Math.max(14,Math.min(22,523/(0.6*mx)*2)));
+ const run=(t,o={})=>'<w:r><w:rPr><w:rFonts w:ascii="'+(o.f||'Courier New')+'" w:hAnsi="'+(o.f||'Courier New')+'"/>'+(o.b?'<w:b/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+'<w:sz w:val="'+(o.s||hp)+'"/>'+(o.sh?'<w:shd w:val="clear" w:color="auto" w:fill="FDF3A8"/>':'')+'</w:rPr><w:t xml:space="preserve">'+xe(t)+'</w:t></w:r>';
+ const para=(r,sp)=>'<w:p><w:pPr><w:spacing w:before="0" w:after="'+(sp||0)+'" w:line="300" w:lineRule="auto"/></w:pPr>'+r+'</w:p>';
+ const E=640080,pic='<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+E+'" cy="'+E+'"/><wp:docPr id="1" name="logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+E+'" cy="'+E+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+ let x=para(pic+run('  Jesus’ Love Fellowship — Chord Chart',{f:'Calibri',b:1,c:'C62828',s:26}),120);
+ x+='<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="C62828"/></w:pBdr><w:spacing w:after="160"/></w:pPr></w:p>';
+ x+=para(run(title,{f:'Calibri',b:1,s:40}),160);
+ for(const l of L){const sec=lab(l);
+  x+=para(l===''?'':sec?run(l,{b:1,sh:1}):isChordLine(l)?run(l,{b:1,c:'C62828'}):run(l))}
+ x+=para(run('Jesus’ Love Fellowship Chord Editor and Translator · Design by RJ Loloy',{f:'Calibri',c:'888888',s:16}),0);
+ const NS_='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+ const z=new JSZip();
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.jpg"/></Relationships>');
+ z.file('word/media/logo.jpg',logoB64(),{base64:true});
+ z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+NS_+'><w:body>'+x+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>');
+ await saveFile(fname('docx'),await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}catch(e){say('Wala ma-himo ang Word file: '+e.message)}};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(transpose($('ed').value,shift));$('msg').textContent='Na-copy na.'}catch(e){$('ed').select();$('msg').textContent='Dili ma-copy awtomatik; pilia ug i-copy kamo.'}};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{for(const f of e.target.files){try{await importFile(f)}catch(err){say('Dili mabasa ang '+f.name+' ('+err.message+')')}}e.target.value=''};
+const HDR=/^\s*(Jesus.{0,3}\s*Love Fellowship(\s*[\u2014\u2013-]\s*Chord Chart)?|Chord Chart\b.*|Petsa:.*)\s*$|Chord Editor and Translator|Petsa:\s*\w+ \d+, \d{4}/i;
+function cleanSpacing(t){return t.split('\n').map(l=>{l=l.replace(/\s+$/,'');if(isChordLine(l)&&!/\|/.test(l))return l;const ind=l.match(/^\s*/)[0];return ind+l.slice(ind.length).replace(/(\S)[ \t\u00a0]{2,}(?=\S)/g,'$1 ')}).join('\n')}
+function tidy(lines,fallback){lines=lines.filter(l=>!HDR.test(l)).map(l=>l.replace(/^(\s*Time(?:\s*Signature)?)\s*:\s*(\d+)\s*\/\s*(\d+)/i,'Time Signature: $2/$3').replace(/(key of)\s{2,}/i,'$1 ').replace(/\s+$/,'')).filter((l,i,a)=>!(l===''&&a[i-1]===''));
+ const lone=[];lines=lines.filter(l=>{if(/^\s*\d{1,2}\s*$/.test(l)){lone.push(l.trim());return false}return true});
+ lines=lines.map(l=>{const m=l.match(/^\s*(\d{1,2})\s+(?=[A-G]\S*\s)/);if(m&&lone.length===1){lone.unshift(m[1]);return l.slice(m[0].length)}return l});
+ const ts=lone.length>=2?'Time Signature: '+lone[0]+'/'+lone[1]:'';
+ const ci=lines.findIndex(l=>/^\(.+\)\s*$/.test(l));let title=fallback;
+ if(ci>0){title=lines[ci-1].trim();const head=[lines[ci-1],lines[ci]];lines.splice(ci-1,2);
+  const ti=lines.findIndex(l=>/^Tempo/i.test(l));if(ti>=0)head.push(lines.splice(ti,1)[0]);if(ts)head.push(ts);lines=head.concat([''],lines)}else if(ts)lines.unshift(ts,'')
+ return{title,text:cleanSpacing(compress(lines).join('\n')).trim()+'\n'}}
+async function importFile(f){
+ const base=f.name.replace(/\.[^.]+$/,'');$('msg').textContent='Nagbasa sa '+f.name+'…';
+ const ext=f.name.split('.').pop().toLowerCase();let n=0;
+ if(ext==='txt'){const r=tidy((await f.text()).split(/\r?\n/),base);add(r.title,r.text);n=1}
+ else if(ext==='docx'){const z=await JSZip.loadAsync(await f.arrayBuffer());const xml=await z.file('word/document.xml').async('string');
+  const d=new DOMParser().parseFromString(xml,'application/xml');const lines=[];
+  Array.from(d.getElementsByTagName('w:p')).forEach(p=>{let a=p.parentNode,skip=false;while(a){if(a.nodeName==='mc:Fallback'){skip=true;break}a=a.parentNode}
+   if(skip)return;lines.push(Array.from(p.getElementsByTagName('w:t')).map(t=>t.textContent).join(''))});
+  const r=tidy(lines,base);add(r.title,r.text);n=1}
+ else if(ext==='pdf'){const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+  for(let p=1;p<=pdf.numPages;p++){const tc=await(await pdf.getPage(p)).getTextContent();const rows=[];
+   tc.items.filter(i=>i.str.trim()).forEach(i=>{const y=i.transform[5];let r=rows.find(q=>Math.abs(q.y-y)<3);if(!r){r={y,it:[]};rows.push(r)}r.it.push(i)});
+   rows.sort((a,b)=>b.y-a.y);
+   const lines=rows.map(r=>{r.it.sort((a,b)=>a.transform[4]-b.transform[4]);let s='';
+    r.it.forEach(i=>{const c=Math.round(i.transform[4]/4.6);if(s&&c>s.length)s+=' '.repeat(c-s.length);else if(s&&!/\s$/.test(s))s+=' ';s+=i.str});return s});
+   const r=tidy(lines,base+' p'+p);add(r.title,r.text);n++}}
+ $('msg').textContent='Na-attach: '+f.name+' ('+n+' ka kanta). Susiha ang mga chords ug i-edit kung kinahanglan.'}
+const bodyOf=(title,t)=>{const L=t.split('\n'),tt=(title||'').trim();if(tt&&L[0].trim().toLowerCase()===tt.toLowerCase()){L.shift();while(L[0]==='')L.shift()}return L};
+const isEmpty=x=>!((x.text||'').trim());
+function pruneEmpty(keep){const k=songs.filter(x=>!isEmpty(x)||x===keep);if(k.length!==songs.length){songs=k;if(!songs.includes(cur))cur=songs[0]||null}}
+function picked(){save();let s=songs.filter(x=>x.sel&&!isEmpty(x));if(!s.length)s=[cur];return s.map(x=>({title:x.title||'Chord Chart',L:compress(((b)=>co()?chordsOnly(b):b)(bodyOf(x.title,transpose(x.text,x.shift||0))))}))}
+
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('exdate').value=todayISO();$('exname').value='Praise and Worship Team';
+const exISO=()=>$('exdate').value||todayISO();
+const exLong=()=>{const[y,m,d]=exISO().split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})};
+const exName=()=>'Praise and Worship Team';
+const cleanN=t=>t.replace(/[^\w\s\-.()]/g,'').trim();
+const metaLine=()=>'Petsa: '+exLong()+(exName()?' \u00b7 '+exName():'');
+// Pagbasa sa larawan gamit ang Claude (vision)
+const ocrFix=l=>l.replace(/[\u00a6\u2502\uff5c]/g,'|').replace(/\u266d/g,'b').replace(/\u266f/g,'#').replace(/[\u2018\u2019]/g,"'").replace(/\t/g,' ').replace(/\s+$/,'');
+function prepImage(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const sc=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(b=>b?res(b):rej(new Error('dili ma-convert ang larawan')),'image/jpeg',.9)};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('dili mabasa ang larawan'))};im.src=u})}
+async function readImageOCR(f,base){
+ if(!navigator.onLine)throw new Error('kinahanglan og internet ang pagbasa sa larawan; offline ka karon');
+ if(typeof Tesseract==='undefined')await loadScript('https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js');
+ const img=await prepImage(f);say('Nagbasa sa larawan (OCR)… 0%');
+ const w=await Tesseract.createWorker({langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0',logger:m=>{if(m.status==='recognizing text')say('Nagbasa sa larawan (OCR)… '+Math.round(m.progress*100)+'%')}});
+ try{await w.loadLanguage('eng');await w.initialize('eng');await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  const {data}=await w.recognize(img);return tidy(data.text.split(/\r?\n/).map(ocrFix),base)}finally{await w.terminate()}}
+async function readImage(f,base){
+ let sample=null;try{sample=await claude.use('sample')}catch(e){}
+ let lim={};try{if(sample)lim=await sample.limits()}catch(e){}
+ if(!sample||!lim.images)return readImageOCR(f,base);
+ say('Nagbasa sa larawan… palihug hulat');const img=await prepImage(f);
+ const prompt='Kini nga larawan usa ka worship chord chart. I-transcribe ang TANANG text nga makita, linya por linya, gikan sa taas hangtod sa ubos, WALAY gibiyaan. Apil ang tanang label ug instruksyon (pananglitan "Chorus I:", "Adlib:", "Repeat Intro, Verse, Pre-chorus I & chorus II", "Intro", "Bridge", "Time", "Tempo", "Key"), ang titulo, ug bisan unsang gagmay nga nota. Ang chords nga linya kopyahon sakto: ipabilin ang matag chord (A, F#m, D/F#, E, ug uban pa), ang "/" nga beats, ug ang bar lines nga "|", "||", ":|", |: sa sakto nga posisyon ug han-ay. Ayaw i-summarize, ayaw i-ilis, ayaw i-sort, ug ayaw dugangi og imong kaugalingong text. Ipabilin ang eksaktong spelling ug ang mga lyrics kung naa. I-output ang plain text lang: walay markdown, walay code fences, walay komento.';
+ let t0=(await sample(prompt,{images:[img],modelTier:'complex',cache:false})).text||'';
+ say('Gi-verify ang pagbasa sa larawan…');
+ const vp='Ania ang transcription sa kauban nga larawan. Itandi kini sa larawan linya por linya. Susiha nga walay nawala nga linya (labi na ang mga label sama sa "Adlib:", "Chorus:", "Repeat ..." ug mga nota), nga husto ang matag chord, ug nga kompleto ang bar lines (| || :|) ug beats (/). Ayuha ang sayop ug idugang ang nawala. I-output ang bug-os nga naayo nga transcription, plain text lang, walay markdown, code fences, o komento.\n\nTRANSCRIPTION:\n'+t0;
+ let r={text:t0};try{const r2=await sample(vp,{images:[img],modelTier:'complex',cache:false});if((r2.text||'').trim().length>=t0.trim().length*0.8)r=r2}catch(e){}
+ const t=(r.text||'').replace(/^```[a-z]*\n?/i,'').replace(/\n?```\s*$/,'');
+ if(!t.trim())throw new Error('walay nabasa nga text');
+ const L=t.split(/\r?\n/).map(ocrFix);const first=L.findIndex(x=>x.trim());
+ const res=tidy(L,base);if(first>=0&&!res.title||res.title===base)res.title=(L[first]||base).trim()||base;
+ return res}
+document.addEventListener('paste',async e=>{const it=Array.from((e.clipboardData&&e.clipboardData.items)||[]).find(i=>i.type.startsWith('image/'));
+ if(!it)return;e.preventDefault();const b=it.getAsFile();try{await importFile(new File([b],'Screenshot '+exISO()+'.png',{type:b.type}))}catch(err){say('Dili mabasa ang screenshot ('+err.message+')')}});
+const outName=(it,ext)=>[it.length>1?'Jesus Love Fellowship - Chord Charts':(cleanN(it[0].title)||'chords'),cleanN(exName()),exISO()].filter(Boolean).join(' - ')+'.'+ext;
+function co(){return $('co').checked}
+function chordsOnly(L){
+ let n=0,d=4;const TM=/^\s*Time(?:\s*signature)?\s*:\s*(\d+)\s*\/\s*(\d+)/i,tm=L.map(l=>l.match(TM)).find(Boolean),v=$('ts').value;
+ if(v==='auto'){if(tm){n=+tm[1];d=+tm[2]}}else if(v){[n,d]=v.split('/').map(Number)}
+ const beats=n>1?' '+Array(n-1).fill('/').join(' '):'',cell=c=>n?c+beats:c;
+ let seen=false,first=-1,pend=[];const out=[];
+ const push=cs=>{for(let i=0;i<cs.length;i+=4)out.push({r:cs.slice(i,i+4).map(cell)})};
+ const mark=()=>{if(first<0)first=out.length};
+ const flush=()=>{if(pend.length){mark();push(pend);pend=[]}};
+ L.forEach(l=>{if(v!=='auto'&&TM.test(l))return;const ch=isChordLine(l),sec=lab(l);
+  if(ch){if(/\|/.test(l)){flush();mark();seen=true;out.push(l);return}
+   const c=l.trim().split(/\s+/).filter(x=>FULL.test(x));if(!c.length)return;seen=true;
+   if(c.length===1){pend.push(c[0]);return}
+   flush();mark();if(c.length<=6)out.push({r:c.map(cell)});else push(c);return}
+  if(sec){flush();if(seen&&out.length&&out[out.length-1]!=='')out.push('');mark();seen=true;out.push(l);return}
+  if(l.trim()===''||!seen)out.push(l)});
+ flush();
+ const W=Math.max(0,...out.filter(o=>typeof o!=='string').flatMap(o=>o.r.map(x=>x.length)));
+ const res=out.map(o=>typeof o==='string'?o:o.r.map(x=>x.padEnd(W)).join(' | ')+(n?' ||':' |'));
+ if(n&&v!=='auto'&&first>=0)res.splice(first,0,'Time Signature: '+n+'/'+d,'');
+ return res}
+$('ts').onchange=render;
+$('co').onchange=render;
+function compress(L){const o=[];L.forEach((l,i)=>{if(l.trim()===''){if(!o.length||o[o.length-1]==='')return;const nx=L.slice(i+1).find(q=>q.trim()!=='');if(nx&&lab(nx))o.push('');return}o.push(l)});return o}
+function wipe(all){if(!all&&!songs.some(x=>x.sel)){say('Walay napili nga i-papas.');return}
+ songs=songs.filter(x=>all?false:!x.sel);$('pick').hidden=true;$('file').value='';
+ if(!songs.length)add('Bag-ong kanta','');else open(songs[0]);save();list();say(all?'Na-clear na ang tanan nga kanta.':'Na-papas na ang napili.')}
+function twoStep(b,label,fn){let t;b.onclick=()=>{if(b.dataset.arm){clearTimeout(t);delete b.dataset.arm;b.textContent=label;fn()}else{b.dataset.arm=1;b.textContent='Sigurado? I-click balik';t=setTimeout(()=>{delete b.dataset.arm;b.textContent=label},4000)}}}
+twoStep($('clrsel'),'Papas ang napili',()=>wipe(false));twoStep($('clrall'),'Papas tanan nga kanta',()=>wipe(true));
+function updSel(){const n=songs.filter(s=>s.sel).length;$('selinfo').textContent=n?'Napili: '+n+' ka kanta. Ang Export mo-apil sa tanan nga napili.':'Walay napili: ang bukas nga kanta ra ang i-export.'}
+$('sall').onclick=e=>{e.preventDefault();songs.forEach(s=>s.sel=!isEmpty(s));list()};
+$('snone').onclick=e=>{e.preventDefault();songs.forEach(s=>s.sel=false);list()};
+$('dl').onclick=()=>{const it=picked();saveFile(outName(it,'txt'),it.map(s=>s.title+'\n'+metaLine()+'\n\n'+s.L.join('\n')).join('\n\n\n'))};
+$('xp').onclick=async()=>{const it=picked();say('Naghimo og PDF\u2026');try{await LIBS_READY;if(!window.jspdf)throw new Error('wala pa ma-load ang PDF library; pag-online kausa aron ma-save sa browser');
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:[612,1008]}),W=612,H=1008,M=40;
+ it.forEach((s,i)=>{if(i)doc.addPage();const L=s.L;
+  const mx=Math.max(20,...L.map(l=>l.length));const fs=Math.max(5,Math.min(13,(W-2*M)/(0.6*mx),(H-M-120-30)/(L.length*1.5))),lh=fs*1.5;
+  doc.addImage('data:image/jpeg;base64,'+logoB64(),'JPEG',M,M-8,48,48);
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(198,40,40);doc.text('Jesus\u2019 Love Fellowship',M+58,M+14);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120);doc.text('Chord Chart',M+58,M+28);doc.text(metaLine(),W-M,M+28,{align:'right'});
+  doc.setDrawColor(198,40,40);doc.setLineWidth(1.2);doc.line(M,M+46,W-M,M+46);
+  let y=M+74;doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(30);doc.text(s.title,M,y);y+=lh*1.6;
+  for(const l of L){if(y>H-M-24){doc.addPage();y=M}
+   if(lab(l)){doc.setFont('courier','bold');doc.setFontSize(fs);doc.setFillColor(253,243,168);doc.rect(M-2,y-fs,l.length*fs*0.6+4,fs*1.25,'F');doc.setTextColor(30)}
+   else if(isChordLine(l)){doc.setFont('courier','bold');doc.setFontSize(fs);doc.setTextColor(198,40,40)}
+   else{doc.setFont('courier','normal');doc.setFontSize(fs);doc.setTextColor(30)}
+   doc.text(l,M,y);y+=lh}});
+ const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(140);
+  doc.text('Jesus\u2019 Love Fellowship Chord Editor and Translator \u00b7 Design by RJ Loloy \u00b7 '+exLong(),M,H-24);doc.text(p+' / '+n,W-M,H-24,{align:'right'})}
+ await saveFile(outName(it,'pdf'),doc.output('blob'))}catch(e){say('Wala ma-himo ang PDF: '+e.message)}};
+$('xw').onclick=async()=>{const it=picked();say('Naghimo og Word file\u2026');try{await LIBS_READY;if(!window.JSZip)throw new Error('wala pa ma-load ang Word library; pag-online kausa aron ma-save sa browser');
+ const run=(t,o,hp)=>'<w:r><w:rPr><w:rFonts w:ascii="'+(o.f||'Courier New')+'" w:hAnsi="'+(o.f||'Courier New')+'"/>'+(o.b?'<w:b/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+'<w:sz w:val="'+(o.s||hp)+'"/>'+(o.sh?'<w:shd w:val="clear" w:color="auto" w:fill="FDF3A8"/>':'')+'</w:rPr><w:t xml:space="preserve">'+xe(t)+'</w:t></w:r>';
+ const para=(r,sp,ex)=>'<w:p><w:pPr><w:spacing w:before="0" w:after="'+(sp||0)+'" w:line="'+(ex||300)+'" w:lineRule="'+(ex?'exact':'auto')+'"/></w:pPr>'+r+'</w:p>';
+ const E=640080,pic='<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+E+'" cy="'+E+'"/><wp:docPr id="1" name="logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+E+'" cy="'+E+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+ let x='';it.forEach((s,i)=>{const L=s.L,mx=Math.max(20,...L.map(l=>l.length)),fs=Math.max(5,Math.min(13,540/(0.6*mx),780/(L.length*1.45))),hp=Math.floor(fs*2),ln=Math.round(fs*1.45*20);
+  if(i)x+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  x+=para(pic+run('  Jesus\u2019 Love Fellowship \u2014 Chord Chart',{f:'Calibri',b:1,c:'C62828',s:26},hp),120);
+  x+='<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="C62828"/></w:pBdr><w:spacing w:after="160"/></w:pPr></w:p>';
+  x+=para(run(s.title,{f:'Calibri',b:1,s:40},hp),60);x+=para(run(metaLine(),{f:'Calibri',c:'666666',s:20},hp),160);
+  for(const l of L){const sec=lab(l);
+   x+=para(l===''?'':sec?run(l,{b:1,sh:1},hp):isChordLine(l)?run(l,{b:1,c:'C62828'},hp):run(l,{},hp),0,ln)}
+  x+=para(run('Jesus\u2019 Love Fellowship Chord Editor and Translator \u00b7 Design by RJ Loloy \u00b7 '+exLong(),{f:'Calibri',c:'888888',s:16},hp),0)});
+ const NS_='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+ const z=new JSZip();
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.jpg"/></Relationships>');
+ z.file('word/media/logo.jpg',logoB64(),{base64:true});
+ z.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+NS_+'><w:body>'+x+'<w:sectPr><w:pgSz w:w="12240" w:h="20160"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>');
+ await saveFile(outName(it,'docx'),await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}catch(e){say('Wala ma-himo ang Word file: '+e.message)}};
+async function readDocx(f,base){
+ const z=await JSZip.loadAsync(await f.arrayBuffer());const xml=await z.file('word/document.xml').async('string');
+ const d=new DOMParser().parseFromString(xml,'application/xml');
+ const own=p=>{let s='';const walk=n=>{for(const c of n.childNodes){const q=c.nodeName;if(q==='mc:AlternateContent'||q==='w:txbxContent'||q==='w:drawing'||q==='w:pict')continue;if(q==='w:t')s+=c.textContent;else if(q==='w:tab')s+=' ';else walk(c)}};walk(p);return s};
+ const boxes=p=>{const ents=[];Array.from(p.getElementsByTagName('mc:AlternateContent')).forEach(ac=>{const ch=ac.getElementsByTagName('mc:Choice')[0]||ac.getElementsByTagName('mc:Fallback')[0];if(!ch)return;
+  const a=ch.getElementsByTagName('wp:anchor')[0],pv=a&&a.getElementsByTagName('wp:positionV')[0],po=pv&&pv.getElementsByTagName('wp:posOffset')[0],ls=[];Array.from(ch.getElementsByTagName('w:txbxContent')).forEach(tb=>Array.from(tb.childNodes).filter(n=>n.nodeName==='w:p').forEach(q=>ls.push(own(q))));ents.push({y:po?+po.textContent:0,ls})});ents.sort((a,b)=>a.y-b.y);const out=[];ents.forEach(e=>out.push(...e.ls));return out};
+ const songs=[];let c={lines:[],box:false};
+ Array.from(d.getElementsByTagName('w:body')[0].childNodes).filter(n=>n.nodeName==='w:p').forEach(p=>{
+  const o=own(p).trim(),b=boxes(p);
+  if(o){if(c.box){songs.push(c);c={lines:[],box:false}}c.lines.push(o)}
+  else if(!b.length)c.lines.push('');
+  if(b.length){c.box=true;c.lines.push(...b)}});
+ songs.push(c);
+ return songs.filter(s=>s.box).map((s,i)=>tidy(s.lines,base+' '+(i+1)))}
+async function readPdf(f,base){
+ if(typeof pdfjsLib==='undefined')throw new Error('PDF reader wala ma-load; kinahanglan og internet kausa');
+ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,res=[];
+ for(let p=1;p<=pdf.numPages;p++){const tc=await(await pdf.getPage(p)).getTextContent();const rows=[];
+  tc.items.filter(i=>i.str.trim()).forEach(i=>{const y=i.transform[5];let r=rows.find(q=>Math.abs(q.y-y)<3);if(!r){r={y,it:[]};rows.push(r)}r.it.push(i)});
+  rows.sort((a,b)=>b.y-a.y);
+  const sty=tc.styles||{},mw=[];tc.items.forEach(i=>{if(i.str.length>=3&&i.width>0&&((sty[i.fontName]||{}).fontFamily==='monospace'||/courier|mono/i.test(i.fontName||'')))mw.push(i.width/i.str.length)});mw.sort((a,b)=>a-b);
+  const cw=mw.length>=3?mw[mw.length>>1]:4.6;
+  const lines=rows.map(r=>{r.it.sort((a,b)=>a.transform[4]-b.transform[4]);let s='';
+   let px=0,pw=cw;r.it.forEach(i=>{if(s){const gap=i.transform[4]-px,n=Math.round(gap/pw),ws=/\s$/.test(s)||/^\s/.test(i.str);s+=' '.repeat(n>0?n:(gap>0.15*pw&&!ws?1:0))}s+=i.str;px=i.transform[4]+(i.width||0);pw=(i.str.trim().length&&i.width>0)?Math.max(i.width/i.str.length,1):cw});return s});
+  const ex=lines.some(l=>/Chord Editor and Translator/i.test(l)),ft=ex&&lines.find(l=>l.trim()&&!HDR.test(l)&&!/^\s*\(.+\)\s*$/.test(l));res.push(tidy(lines,ft?ft.trim():base+' p'+p))}
+ return res}
+async function importFile(f){
+ await LIBS_READY;
+ const base=f.name.replace(/\.[^.]+$/,''),ext=f.name.split('.').pop().toLowerCase();say('Nagbasa sa '+f.name+'\u2026');
+ let c=[];
+ if(ext==='txt')c=[tidy((await f.text()).split(/\r?\n/),base)];else if(ext==='docx')c=await readDocx(f,base);else if(ext==='pdf')c=await readPdf(f,base);else if(/^(jpe?g|png|webp|bmp|gif)$/.test(ext)||(f.type||'').startsWith('image/'))c=[await readImage(f,base)];
+ c=c.filter(s=>s.text.trim());
+ if(!c.length){say('Walay nakit-ang kanta sa '+f.name+'.');return}
+ const box=$('pick');box.hidden=false;box.innerHTML='';
+ const h=document.createElement('div');h.innerHTML='<b></b> <small></small>';h.firstChild.textContent='Pilia ang kanta nga i-import gikan sa '+f.name;h.lastChild.textContent='('+c.length+' ka kanta ang nakit-an)';box.appendChild(h);
+ const ck=c.map((s,i)=>{const l=document.createElement('label'),k=document.createElement('input');k.type='checkbox';k.checked=c.length===1;
+  const sp=document.createElement('span');sp.textContent=s.title+' ';const sm=document.createElement('small');const lb=s.text.split('\n').filter(x=>lab(x)).map(x=>x.trim()).slice(0,10).join(' | ');sm.textContent='\u2014 '+s.text.split('\n').filter(Boolean).length+' ka linya'+(lb?' \u00b7 labels: '+lb:'');
+  l.append(k,sp,sm);box.appendChild(l);return k});
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
+ const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=t;b.onclick=fn;row.appendChild(b)};
+ mk('I-import ang napili','',()=>{let n=0;c.forEach((s,i)=>{if(ck[i].checked){songs.push({title:s.title,text:s.text});n++}});
+  if(n){const last=songs[songs.length-1];songs=songs.filter(x=>!isEmpty(x));if(!songs.includes(last))songs.push(last);open(last);say('Na-import ang '+n+' ka kanta. Susiha ang chords ug i-edit kung kinahanglan.')}box.hidden=true});
+ mk('Pili tanan','alt',()=>ck.forEach(k=>k.checked=true));mk('Wala','alt',()=>ck.forEach(k=>k.checked=false));mk('Isira','alt',()=>{box.hidden=true});
+ box.appendChild(row);say('Pilia ang kanta nga i-import sa taas, dayon i-click ang "I-import ang napili".')}
+
+try{songs=JSON.parse(localStorage.getItem('jlf_songs')||'[]')}catch(e){songs=[]}
+if(songs.length){cur=songs[0];open(songs[0])}else add('Sample: Intro','Intro: key of D\nD / / / | / / / / | / / / / | / / / / ||\nD/F# / G / | A / D / | D/F# / G / | A / D / ||\n\nVerse I:\nD / / / | G / / / | Bm / / / | A / / / ||\n');
+</script>
+</body>
+</html>
