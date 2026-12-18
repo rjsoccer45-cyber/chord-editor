@@ -40,7 +40,26 @@ textarea{width:100%;min-height:62vh;resize:vertical;background:var(--bg);border:
 #st{display:none;margin:0 0 12px;padding:9px 12px;border-radius:8px;background:var(--sun);border:1px solid var(--red2);font-size:14px}#st.on{display:block}
 #msg{color:var(--mut);font-size:13px;margin-top:8px}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
-@media(max-width:860px){main{grid-template-columns:1fr}.split{grid-template-columns:1fr}#list{max-height:25vh}}
+#pick label{flex-wrap:wrap}
+@media(max-width:860px){
+ body{font-size:16px}
+ header{padding:10px 12px;gap:10px}header img{width:44px;height:44px}h1{font-size:16px}
+ main{grid-template-columns:1fr;padding:8px;gap:10px}
+ aside,.card{padding:10px}
+ #list{max-height:22vh}#list li{padding:11px 10px}
+ .bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+ .bar label{min-width:0}.bar label.full{grid-column:1/-1}
+ .bar input,.bar select{width:100%;min-height:44px;font-size:16px}
+ #title{min-width:0}
+ .bar .btn{min-height:46px;width:100%}
+ .sh{justify-content:space-between}.sh .btn{width:auto;min-width:48px}
+ aside .btn{min-height:46px}
+ .split{grid-template-columns:1fr;gap:10px}
+ textarea{min-height:45vh;font-size:13px}#pv{min-height:35vh;font-size:13px}
+ #st{position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+ #pick .btn{min-height:44px}
+ footer{padding:10px 12px 24px}
+}
 @media print{header,aside,.bar,.cap,#ed,#msg,footer{display:none!important}main{display:block;padding:0}.card,.split{border:0;padding:0;display:block}#pv{border:0;min-height:0}}
 </style>
 </head>
@@ -64,7 +83,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
 </aside>
 <section class="card">
 <div class="bar">
-<label>Titulo<input id="title" placeholder="Ngalan sa kanta"></label>
+<label class="full">Titulo<input id="title" placeholder="Ngalan sa kanta"></label>
 <label>Orihinal nga key<select id="from"></select></label>
 <label>I-translate sa key<select id="to"></select></label>
 <label>Transpose<div class="sh"><button class="btn alt" id="dn">−</button><span id="sv">0</span><button class="btn alt" id="up">+</button></div></label>
@@ -72,7 +91,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
 <button class="btn" id="apply">I-apply sa editor</button>
 <button class="btn alt" id="fix" title="Ayuhon ang sobra nga espasyo sa tanang kanta">Ayuha ang spacing</button>
 <label>Time signature<select id="ts"><option value="auto">Auto (basa sa file)</option><option value="">Wala (| lang)</option><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select></label>
-<label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px"><input type="checkbox" id="co" checked> Chords lang (tangtangon ang lyrics)</label>
+<label class="full" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px"><input type="checkbox" id="co" checked style="width:auto;min-height:0"> Chords lang (tangtangon ang lyrics)</label>
 <label>Ngalan sa export<input id="exname" value="Praise and Worship Team" readonly style="opacity:.85;cursor:not-allowed"></label>
 <label>Petsa<input type="date" id="exdate"></label>
 <button class="btn" id="xw">Export Word (.docx)</button>
@@ -234,7 +253,7 @@ $('xw').onclick=async()=>{say('Naghimo og Word file…');try{
  await saveFile(fname('docx'),await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}catch(e){say('Wala ma-himo ang Word file: '+e.message)}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(transpose($('ed').value,shift));$('msg').textContent='Na-copy na.'}catch(e){$('ed').select();$('msg').textContent='Dili ma-copy awtomatik; pilia ug i-copy kamo.'}};
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const fl=Array.from(e.target.files);for(const f of fl){try{await importFile(f)}catch(err){say('Dili mabasa ang '+f.name+' ('+err.message+')')}}e.target.value=''};
+$('file').onchange=async e=>{const fl=Array.from(e.target.files).sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name,undefined,{numeric:true}));for(const f of fl){try{await importFile(f)}catch(err){say('Dili mabasa ang '+f.name+' ('+err.message+')')}}e.target.value=''};
 const HDR=/^\s*(Jesus.{0,3}\s*Love Fellowship(\s*[\u2014\u2013-]\s*Chord Chart)?|Chord Chart\b.*|Petsa:.*)\s*$|\bJesus.{0,3}\s*Love Fellowship\b|Chord Editor and Translator|Petsa:\s*\w+ \d+, \d{4}/i;
 function cleanSpacing(t){return t.split('\n').map(l=>{l=l.replace(/\s+$/,'');if(isChordLine(l)&&!/\|/.test(l))return l;const ind=l.match(/^\s*/)[0];return ind+l.slice(ind.length).replace(/(\S)[ \t\u00a0]{2,}(?=\S)/g,'$1 ')}).join('\n')}
 function tidy(lines,fallback){lines=lines.filter(l=>!HDR.test(l)).map(l=>l.replace(/^(\s*Time(?:\s*Signature)?)\s*:\s*(\d+)\s*\/\s*(\d+)/i,'Time Signature: $2/$3').replace(/(key of)\s{2,}/i,'$1 ').replace(/\s+$/,'')).filter((l,i,a)=>!(l===''&&a[i-1]===''));
@@ -291,6 +310,7 @@ function prepCanvas(f){return new Promise((res,rej)=>{const u=URL.createObjectUR
 // Pag-ayo sa komon nga sayop sa OCR sa chord lines (# nabasa nga H/E/k/R, gagmay nga letra)
 function fixOcrChords(l){if(!/[\/|]/.test(l)||(l.match(/[\/|]/g)||[]).length<3)return l;
  return l.split(/([\s|:\/\]\[]+)/).map(t=>/^[A-G][HhkKRE]$/.test(t)?t[0]+'#':/^[a-g](#|b)?(m|maj|min|sus|add|\d)*$/.test(t)?t[0].toUpperCase()+t.slice(1):t).join('')}
+const UIJUNK=/songsterr|\.com|https?:|www\.|screenshot|Preview|translated nga|Editor \(|i-type o|Na-import|ka kanta|Susiha|i-edit kung|Export|Chords lang|Mga kanta|Bag-ong kanta|Papas|Mag-attach|Pili tanan|Isira|Titulo|Orihinal nga|I-translate|Notasyon|Time signature|Ngalan sa|\bPetsa\b|\bTranspose\b|Chord Editor|Design by/i;
 function fixTok(t){if(FULL.test(t)||!/^[A-Ga-g]/.test(t)||t.length>4)return t;
  const a=t[0].toUpperCase(),r=t.slice(1),c=[a+r,a+r.replace(/[lI1|!]+$/,''),a+r.replace(/[HhkKR]$/,'#')];
  if(t.length===2&&t[0].toLowerCase()===t[1].toLowerCase())c.push(a);
@@ -308,11 +328,14 @@ async function readImageOCR(f,base){
   const kept=[],dropped=[];
   const suspect=[];
   raw.forEach(o=>{const t=fixShortChordLine(fixOcrChords(o.t));if(!t.trim())return;
-   if(/songsterr|\.com|https?:|www\./i.test(t)){dropped.push(t.trim());return}
+   if(UIJUNK.test(t)||(t.replace(/[^A-Za-z0-9#]/g,'').length<3&&!isChordLine(t)&&!lab(t))){dropped.push(t.trim());return}
    if(lab(t)||isChordLine(t)||(/^\s*\(.+\)\s*$/.test(t)&&!/[\/@]/.test(t))){kept.push(t);return}
    if((t.match(/[\/|]/g)||[]).length>=4&&/^\s*[A-G]/.test(t)){kept.push(t);suspect.push(t.trim());return}
    if(wordy(t)&&o.c>=60)kept.push(t);else dropped.push(t.trim())});
-  const r=tidy(kept,base);r.dropped=dropped;r.suspect=suspect;return r}finally{await w.terminate()}}
+  const r=tidy(kept,base);r.dropped=dropped;r.suspect=suspect;
+  if(r.title===base){const L=r.text.split('\n'),i=L.findIndex(x=>x.trim());
+   if(i>=0&&!lab(L[i])&&!isChordLine(L[i])&&wordy(L[i])&&L[i].trim().split(/\s+/).length<=6){r.title=L[i].trim();L.splice(i,1);while(L[0]==='')L.shift();r.text=L.join('\n')}}
+  return r}finally{await w.terminate()}}
 async function readImage(f,base){
  let sample=null;try{sample=await claude.use('sample')}catch(e){}
  let lim={};try{if(sample)lim=await sample.limits()}catch(e){}
@@ -444,7 +467,10 @@ function showPick(){
  if(dn||sn){const n=document.createElement('div');n.className='cap';n.textContent=(dn?'Gi-skip ang '+dn+' ka linya nga dili klaro (pananglitan status bar). ':'')+(sn?sn+' ka chord line ang posibleng sayop ang pagbasa; susiha human sa import.':'');box.appendChild(n)}
  PEND.forEach(s=>{const l=document.createElement('label'),k=document.createElement('input');k.type='checkbox';k.checked=!!s.on;k.onchange=()=>{s.on=k.checked};
   const sp=document.createElement('span');sp.textContent=s.title+' ';const sm=document.createElement('small');const lb=s.text.split('\n').filter(x=>lab(x)).map(x=>x.trim()).slice(0,10).join(' | ');sm.textContent='\u2014 '+s._f+' \u00b7 '+s.text.split('\n').filter(Boolean).length+' ka linya'+(lb?' \u00b7 labels: '+lb:'');
-  l.append(k,sp,sm);box.appendChild(l)});
+  l.append(k,sp,sm);
+  const mv=d=>{const i=PEND.indexOf(s),j=i+d;if(j<0||j>=PEND.length)return;[PEND[i],PEND[j]]=[PEND[j],PEND[i]];showPick()};
+  [['\u2191',-1],['\u2193',1]].forEach(([t,d],q)=>{const b=document.createElement('button');b.className='btn alt';b.textContent=t;b.title='Ibalhin';b.style.cssText='padding:4px 12px;'+(q?'':'margin-left:auto');b.onclick=e=>{e.preventDefault();e.stopPropagation();mv(d)};l.appendChild(b)});
+  box.appendChild(l)});
  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
  const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=t;b.onclick=fn;row.appendChild(b)};
  mk('I-import ang napili','',()=>{let n=0;PEND.forEach(s=>{if(s.on){songs.push({title:s.title,text:s.text});n++}});
