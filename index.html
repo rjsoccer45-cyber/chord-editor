@@ -92,7 +92,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 20px}
 <button class="btn alt" id="fix" title="Ayuhon ang sobra nga espasyo sa tanang kanta">Ayuha ang spacing</button>
 <label>Time signature<select id="ts"><option value="auto">Auto (basa sa file)</option><option value="">Wala (| lang)</option><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select></label>
 <label class="full" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px"><input type="checkbox" id="co" checked style="width:auto;min-height:0"> Chords lang (tangtangon ang lyrics)</label>
-<label>Ngalan sa export<input id="exname" value="Praise and Worship Team" readonly style="opacity:.85;cursor:not-allowed"></label>
+<label>Ngalan sa export<input id="exname" value="LINE-UP-PW-MORNING" readonly style="opacity:.85;cursor:not-allowed"></label>
 <label>Petsa<input type="date" id="exdate"></label>
 <button class="btn" id="xw">Export Word (.docx)</button>
 <button class="btn" id="xp">Export PDF</button>
@@ -289,12 +289,13 @@ function pruneEmpty(keep){const k=songs.filter(x=>!isEmpty(x)||x===keep);if(k.le
 function picked(){save();let s=songs.filter(x=>x.sel&&!isEmpty(x));if(!s.length)s=[cur];return s.map(x=>({title:x.title||'Chord Chart',L:compress(((b)=>co()?chordsOnly(b):b)(bodyOf(x.title,transpose(x.text,x.shift||0))))}))}
 
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-$('exdate').value=todayISO();$('exname').value='Praise and Worship Team';
+$('exdate').value=todayISO();$('exname').value='LINE-UP-PW-MORNING';
 const exISO=()=>$('exdate').value||todayISO();
 const exLong=()=>{const[y,m,d]=exISO().split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})};
-const exName=()=>'Praise and Worship Team';
+const exName=()=>'LINE-UP-PW-MORNING';
+const exLabel=()=>exName()+' ('+exLong()+')';
 const cleanN=t=>t.replace(/[^\w\s\-.()]/g,'').trim();
-const metaLine=()=>'Petsa: '+exLong()+(exName()?' \u00b7 '+exName():'');
+const metaLine=()=>exLabel();
 // Pagbasa sa larawan gamit ang Claude (vision)
 const ocrFix=l=>l.replace(/[\u00a6\u2502\uff5c]/g,'|').replace(/\u266d/g,'b').replace(/\u266f/g,'#').replace(/[\u2018\u2019]/g,"'").replace(/\t/g,' ').replace(/\s+$/,'');
 function prepImage(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
@@ -355,7 +356,7 @@ async function readImage(f,base){
  return res}
 document.addEventListener('paste',async e=>{const it=Array.from((e.clipboardData&&e.clipboardData.items)||[]).find(i=>i.type.startsWith('image/'));
  if(!it)return;e.preventDefault();const b=it.getAsFile();qImport(new File([b],'Screenshot '+Date.now()+'.png',{type:b.type,lastModified:Date.now()}))});
-const outName=(it,ext)=>[it.length>1?'Jesus Love Fellowship - Chord Charts':(cleanN(it[0].title)||'chords'),cleanN(exName()),exISO()].filter(Boolean).join(' - ')+'.'+ext;
+const outName=(it,ext)=>exLabel()+'.'+ext;
 function co(){return $('co').checked}
 function chordsOnly(L){
  let n=0,d=4;const TM=/^\s*Time(?:\s*signature)?\s*:\s*(\d+)\s*\/\s*(\d+)/i,tm=L.map(l=>l.match(TM)).find(Boolean),v=$('ts').value;
