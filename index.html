@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jesus’ Love Fellowship Chord Editor and Translator</title>
-<meta name="claude:search" content="Chord chart editor and transposer for Jesus’ Love Fellowship worship team. Edit chord sheets, transpose (translate) chords to another key, save songs, and import old Word (.docx) and PDF chord files. Similar to a church chord chart or lead sheet maker.">
 <style>
 :root{--bg:#fffaf0;--card:#fff;--ink:#2a1b1b;--mut:#7a6666;--red:#c62828;--red2:#e57368;--sun:#fdf3a8;--line:#ecdcd0;--chord:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1414;--card:#261b1b;--ink:#f6e9e4;--mut:#b99d98;--red:#ff7a70;--red2:#e57368;--sun:#4a4320;--line:#3d2c2a;--chord:#ff8f84}}
@@ -267,12 +266,11 @@ $('ed').oninput=()=>{render();save()};$('title').oninput=()=>{render();save();li
 $('apply').onclick=()=>{$('ed').value=transpose($('ed').value,shift);shift=0;save();render();say('Na-apply na ang bag-ong key sa editor.')};
 $('fix').onclick=()=>{let n=0;songs.forEach(x=>{const t=cleanSpacing(x.text||'');if(t!==x.text){x.text=t;n++}});if(cur)$('ed').value=cur.text;render();list();say('Na-ayo ang spacing sa '+n+' ka kanta.')};
 $('new').onclick=()=>add('Bag-ong kanta','Intro: key of C\nVerse I:\nC / / / | G / / / | Am / / / | F / / / ||\n');
-let DL=null;try{claude.use('downloads').then(d=>{DL=d})}catch(e){}
+let DL=null;
 const fname=ext=>(($('title').value||'chords').replace(/[^\w\s\-.()]/g,'').trim()||'chords')+'.'+ext;
 function body(t){const L=t.split('\n'),tt=$('title').value.trim();if(tt&&L[0].trim().toLowerCase()===tt.toLowerCase()){L.shift();while(L[0]==='')L.shift()}return L}
 function say(t){$('st').textContent=t;$('st').className='on'}
 async function saveFile(name,data){say('Gihimo ang '+name+'…');
- try{if(!DL&&typeof claude!=='undefined')DL=await claude.use('downloads')}catch(e){}
  if(!DL){try{const bl=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('Na-export: '+name+'. Susiha ang Downloads folder.')}catch(e){say('Dili ma-save: '+e.message+'. Pwede ra nimo i-Copy ang text.')}return}
  try{await DL.save({filename:name,data});say('Na-export: '+name+'. Susiha ang Downloads folder.')}catch(e){const c=(e&&e.code)||'error';say(c==='declined'?'Gikansela ang pag-save.':'Wala ma-save ('+c+'): '+((e&&e.message)||''))}}
 const xe=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -360,7 +358,7 @@ const exName=()=>'LINE-UP-PW-MORNING';
 const exLabel=()=>exName()+' ('+exLong()+')';
 const cleanN=t=>t.replace(/[^\w\s\-.()]/g,'').trim();
 const metaLine=()=>exLabel();
-// Pagbasa sa larawan gamit ang Claude (vision)
+// Pagbasa sa larawan (OCR)
 const ocrFix=l=>l.replace(/[\u00a6\u2502\uff5c]/g,'|').replace(/\u266d/g,'b').replace(/\u266f/g,'#').replace(/[\u2018\u2019]/g,"'").replace(/\t/g,' ').replace(/\s+$/,'');
 function prepImage(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const sc=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
@@ -403,21 +401,7 @@ async function readImageOCR(f,base){
   if(r.title===base){const L=r.text.split('\n'),i=L.findIndex(x=>x.trim());
    if(i>=0&&!lab(L[i])&&!isChordLine(L[i])&&wordy(L[i])&&L[i].trim().split(/\s+/).length<=6){r.title=L[i].trim();L.splice(i,1);while(L[0]==='')L.shift();r.text=L.join('\n')}}
   return r}finally{await w.terminate()}}
-async function readImage(f,base){
- let sample=null;try{sample=await claude.use('sample')}catch(e){}
- let lim={};try{if(sample)lim=await sample.limits()}catch(e){}
- if(!sample||!lim.images)return readImageOCR(f,base);
- say('Nagbasa sa larawan… palihug hulat');const img=await prepImage(f);
- const prompt='Kini nga larawan usa ka worship chord chart. I-transcribe ang TANANG text nga makita, linya por linya, gikan sa taas hangtod sa ubos, WALAY gibiyaan. Apil ang tanang label ug instruksyon (pananglitan "Chorus I:", "Adlib:", "Repeat Intro, Verse, Pre-chorus I & chorus II", "Intro", "Bridge", "Time", "Tempo", "Key"), ang titulo, ug bisan unsang gagmay nga nota. Ang chords nga linya kopyahon sakto: ipabilin ang matag chord (A, F#m, D/F#, E, ug uban pa), ang "/" nga beats, ug ang bar lines nga "|", "||", ":|", |: sa sakto nga posisyon ug han-ay. Ayaw i-summarize, ayaw i-ilis, ayaw i-sort, ug ayaw dugangi og imong kaugalingong text. Ipabilin ang eksaktong spelling ug ang mga lyrics kung naa. I-output ang plain text lang: walay markdown, walay code fences, walay komento.';
- let t0=(await sample(prompt,{images:[img],modelTier:'complex',cache:false})).text||'';
- say('Gi-verify ang pagbasa sa larawan…');
- const vp='Ania ang transcription sa kauban nga larawan. Itandi kini sa larawan linya por linya. Susiha nga walay nawala nga linya (labi na ang mga label sama sa "Adlib:", "Chorus:", "Repeat ..." ug mga nota), nga husto ang matag chord, ug nga kompleto ang bar lines (| || :|) ug beats (/). Ayuha ang sayop ug idugang ang nawala. I-output ang bug-os nga naayo nga transcription, plain text lang, walay markdown, code fences, o komento.\n\nTRANSCRIPTION:\n'+t0;
- let r={text:t0};try{const r2=await sample(vp,{images:[img],modelTier:'complex',cache:false});if((r2.text||'').trim().length>=t0.trim().length*0.8)r=r2}catch(e){}
- const t=(r.text||'').replace(/^```[a-z]*\n?/i,'').replace(/\n?```\s*$/,'');
- if(!t.trim())throw new Error('walay nabasa nga text');
- const L=t.split(/\r?\n/).map(ocrFix);const first=L.findIndex(x=>x.trim());
- const res=tidy(L,base);if(first>=0&&!res.title||res.title===base)res.title=(L[first]||base).trim()||base;
- return res}
+async function readImage(f,base){return readImageOCR(f,base)}
 document.addEventListener('paste',async e=>{const it=Array.from((e.clipboardData&&e.clipboardData.items)||[]).find(i=>i.type.startsWith('image/'));
  if(!it)return;e.preventDefault();const b=it.getAsFile();qImport(new File([b],'Screenshot '+Date.now()+'.png',{type:b.type,lastModified:Date.now()}))});
 const outName=(it,ext)=>exLabel()+'.'+ext;
@@ -567,6 +551,7 @@ const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSe
 function loadCfg(){
  GH.t=lsGet('jlf_gh_token');GH.o=lsGet('jlf_gh_owner');GH.r=lsGet('jlf_gh_repo');
  if(!GH.o||!GH.r){const h=location.hostname;if(/\.github\.io$/i.test(h)){GH.o=h.split('.')[0];GH.r=(location.pathname.split('/')[1]||'').replace(/\.html?$/i,'')||GH.o+'.github.io'}}
+ if(!GH.o||!GH.r){GH.o='rjsoccer45-cyber';GH.r='chord-editor'}
  ON=!!(GH.o&&GH.r)}
 const u8b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
 const b64u8=b=>{const bin=atob(b.replace(/\s/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
