@@ -647,6 +647,7 @@ function cloudStart(){
  $$('crm').onclick=()=>{lsSet('jlf_gh_token','');loadCfg();P.hidden=true;cst('\u2601 Natangtang ang token sa device. Pagbasa ra karon.')};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ON&&Date.now()-LASTSYNC>20000)syncNow()});
  window.addEventListener('online',()=>{if(ON)syncNow()});
+ setInterval(()=>{if(ON&&!document.hidden&&Date.now()-LASTSYNC>30000)syncNow()},15000);
  syncNow()}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
