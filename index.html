@@ -159,7 +159,7 @@ main[hidden]{display:none}
 <input type="file" id="lfile" accept=".pdf,.docx" multiple hidden><input type="file" id="lrf" accept=".json,application/json" hidden>
 <div id="lbulk" class="bulk" hidden><span id="lbn"></span><button class="btn sm" id="lbo">Ablihi sa Editor</button><button class="btn alt sm" id="lbc">Wala</button></div>
 <div id="lstage" class="card" hidden></div>
-<div class="cap">Ang mga file gitipigan sa browser sa maong device ra (dili online). Kung mag-clear ka sa browser data o mag-ilis og phone, mawala kini, mao nga mag-<b>Backup</b> matag karon ug unya.</div>
+<div class="cap">Ang mga file gitipigan <b>online</b> ug awtomatik makita sa laptop ug mobile (kung naka-login sa parehas nga claude.ai account). May kopya usab sa device para magamit bisan offline. Mahimo gihapon ang <b>Backup</b>.</div><div class="cap" id="cstat" role="status"></div>
 <div id="lres"></div>
 </section>
 </main>
@@ -547,7 +547,75 @@ const MN=['January','February','March','April','May','June','July','August','Sep
 const MC=['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Septyembre','Oktubre','Nobyembre','Disyembre'];
 const dbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('jlf_lib',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const tx=async(mode,fn)=>{const d=await dbOpen();return new Promise((res,rej)=>{const t=d.transaction('files',mode);let out;const r=fn(t.objectStore('files'));if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
-const dbAll=()=>tx('readonly',s=>s.getAll()),dbPut=r=>tx('readwrite',s=>s.put(r)),dbDel=id=>tx('readwrite',s=>s.delete(id));
+const dbAll=()=>tx('readonly',s=>s.getAll()),dbRaw=r=>tx('readwrite',s=>s.put(r)),dbGet=id=>tx('readonly',s=>s.get(id)),dbDelRaw=id=>tx('readwrite',s=>s.delete(id));
+// ===== Online sync: ang mga file ma-save online (db + assets) aron makita sa laptop ug mobile =====
+let CL=null,SYNCQ=Promise.resolve();
+const MIME={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const cst=t=>{const n=document.getElementById('cstat');if(n)n.textContent=t};
+const syncQ=fn=>{const p=SYNCQ.then(fn);SYNCQ=p.catch(()=>{});return p};
+async function toAsset(r){
+ if(r.type==='pdf')return{blob:r.blob.slice(0,r.blob.size,'application/pdf'),opt:{type:'application/pdf'},enc:''};
+ const u=new Uint8Array(await r.blob.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+ return{blob:new Blob([btoa(t)],{type:'text/plain'}),opt:{type:'text/plain'},enc:'b64'}}
+async function fromAsset(d){
+ const res=await fetch('/_blob/'+d.aid);if(!res.ok)throw new Error('HTTP '+res.status);
+ if(d.enc==='b64'){const bin=atob((await res.text()).trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:MIME[d.type]||''})}
+ return new Blob([await res.arrayBuffer()],{type:MIME[d.type]||''})}
+function metaOf(r){const{blob,id,...m}=r;let o=JSON.parse(JSON.stringify(m));
+ if(JSON.stringify(o).length>200000)o={...o,songs:[],text:'',parsed:false};return o}
+async function pushRec(r){
+ if(!CL||!r.uid||!r.blob)return;
+ let aid=r.aid,enc=r.enc||'';
+ if(!aid||r.asz!==r.blob.size){
+  if(!CL.assets)throw new Error('Editor lang ang maka-upload sa file');
+  const a=await toAsset(r),u=await CL.assets.upload(a.blob,a.opt);const prev=r.aid;aid=u.id;enc=a.enc;
+  if(prev&&prev!==aid){try{await CL.assets.delete(prev)}catch(e){}}}
+ const nr={...r,aid,enc,asz:r.blob.size,cl:1};
+ await CL.db.doc('files/'+r.uid).set(metaOf(nr));
+ const cur=await dbGet(r.id);if(cur&&cur.mt===r.mt)await dbRaw({...cur,aid,enc,asz:nr.asz,cl:1})}
+const dbPut=async r=>{
+ r={...r,uid:r.uid||uidNew(),mt:Date.now()};
+ const id=await dbRaw(r);
+ if(CL){const rec={...r,id};syncQ(()=>pushRec(rec)).then(()=>cst('\u2601 Na-sync online')).catch(e=>cst('\u2601 Wala ma-sync: '+((e&&(e.message||e.code))||'error')))}
+ return id};
+const dbDel=async id=>{const r=await dbGet(id);await dbDelRaw(id);
+ if(CL&&r&&r.uid)syncQ(async()=>{await CL.db.doc('files/'+r.uid).delete();if(r.aid&&CL.assets){try{await CL.assets.delete(r.aid)}catch(e){}}}).catch(()=>{})};
+function reconcile(snap){return syncQ(async()=>{
+ const final=!snap.metadata.fromCache,R=new Map();
+ snap.docs.forEach(x=>{const d=x.data();if(d&&d.uid)R.set(d.uid,d)});
+ const L=await dbAll(),byUid=new Map(L.filter(x=>x.uid).map(x=>[x.uid,x]));let changed=false,fails=0;
+ for(const[uid,d]of R){const l=byUid.get(uid);
+  try{
+   if(!l){
+    const old=L.find(x=>!x.uid&&x.name===d.name&&x.size===d.size);
+    if(old){await dbRaw({...d,id:old.id,blob:old.blob,cl:1});changed=true;continue}
+    await dbRaw({...d,blob:await fromAsset(d),cl:1});changed=true}
+   else if(d.mt>(l.mt||0)){await dbRaw({...d,id:l.id,blob:d.aid!==l.aid?await fromAsset(d):l.blob,cl:1});changed=true}
+   else if(final&&(l.mt||0)>d.mt)await pushRec(l);
+   else if(!l.cl)await dbRaw({...l,cl:1})
+  }catch(e){fails++}}
+ if(final)for(const l of L){
+  if(l.uid&&R.has(l.uid))continue;
+  try{
+   if(l.uid&&l.cl){await dbDelRaw(l.id);changed=true;continue}
+   const nl=l.uid?l:{...l,uid:uidNew(),mt:l.mt||Date.now()};
+   if(!l.uid)await dbRaw(nl);
+   await pushRec(nl)
+  }catch(e){fails++}}
+ if(changed)await refresh();
+ cst('\u2601 Naka-sync online'+(fails?' \u00b7 '+fails+' ka file ang wala ma-sync (susiha ang internet)':'')+' \u00b7 '+R.size+' ka file online')})}
+async function cloudStart(){
+ if(typeof claude==='undefined'||!claude.use){cst('Sa device ra ang storage (dili konektado sa online).');return}
+ cst('\u2601 Nagkonekta sa online\u2026');
+ let db=null,assets=null;
+ try{db=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),25000))])}catch(e){}
+ try{assets=await claude.use('assets')}catch(e){}
+ if(!db){cst('Sa device ra ang storage: dili makakonekta sa online. I-abli ang link samtang naka-login sa claude.ai.');return}
+ CL={db,assets};
+ if(!assets)cst('\u2601 Makita ra nimo ang mga file; ang Editor/owner lang ang maka-upload.');
+ const t=setTimeout(()=>cst('\u2601 Wala pa maabot ang online; gipakita ang naa sa device.'),10000);
+ db.collection('files').onSnapshot(snap=>{clearTimeout(t);reconcile(snap).catch(()=>{})},e=>{clearTimeout(t);cst('\u2601 Problema sa online: '+((e&&e.code)||'error'))})}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const pad=n=>String(n).padStart(2,'0');
@@ -723,6 +791,7 @@ $('lres').addEventListener('click',async e=>{const b=e.target.closest('button'),
  else if(a==='rm'){if(b.dataset.arm){await dbDel(id);[...SEL].forEach(k=>{if(k.startsWith(id+':'))SEL.delete(k)});await refresh();say('Napapas na: '+r.name)}else{b.dataset.arm=1;b.textContent='Sigurado? I-click usab';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Papas'}},3500)}}});
 $('fm').innerHTML='<option value="">Tanang bulan</option>'+MN.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
 dbAll().then(()=>refresh()).catch(()=>{});
+cloudStart();
 })();
 </script>
 </body>
