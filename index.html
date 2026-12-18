@@ -728,7 +728,7 @@ function songHTML(r,i,q){
   +(sn?'<div class="snip">\u2026 '+esc(sn)+'</div>':'')+'</div><button class="btn alt sm" data-act="so" data-i="'+i+'">Ablihi sa Editor</button></div>'}
 function recHTML(o,q){
  const r=o.r;
- if(editId===r.id)return '<div class="rec" data-id="'+r.id+'"><div class="ri"><label>Titulo sa file<input data-f="title" value="'+esc(r.title)+'"></label><label>Singer / worship leader<input data-f="singer" value="'+esc(r.singer)+'"></label><label>Petsa<input type="date" data-f="date" value="'+esc(r.date)+'"></label><div class="ra"><button class="btn sm" data-act="sv">I-save</button><button class="btn alt sm" data-act="cx">Kansela</button></div></div></div>';
+ if(editId===r.id)return '<div class="rec" data-id="'+r.id+'"><div class="ri"><label>Titulo sa file<input data-f="title" value="'+esc(r.title)+'"></label><label>Singer / worship leader<input data-f="singer" value="'+esc(r.singer)+'"></label><label>Petsa<input type="date" data-f="date" disabled title="Ang petsa gikan sa file; dili ma-edit" style="opacity:.85;cursor:not-allowed" value="'+esc(r.date)+'"><small data-dl style="color:var(--red);font-weight:700">'+esc(longDate(r.date))+'</small></label><div class="ra"><button class="btn sm" data-act="sv">I-save</button><button class="btn alt sm" data-act="cx">Kansela</button></div></div></div>';
  const S=r.songs||[];
  return '<div class="rec" data-id="'+r.id+'"><div class="ric">'+(r.type==='pdf'?'PDF':'DOC')+'</div><div class="rb"><div class="rt">'+esc(r.title||r.name)+'</div>'
   +'<div class="rm"><span class="chip">\uD83D\uDCC5 '+esc(longDate(r.date))+'</span>'+(r.singer?'<span class="chip">\uD83C\uDFA4 '+esc(r.singer)+'</span>':'')+(S.length?'<span class="chip">'+S.length+' ka kanta</span>':'')+'</div>'
@@ -765,7 +765,7 @@ function renderStage(){
  const b=$('lstage');if(!STAGE.length){b.hidden=true;b.innerHTML='';return}
  b.hidden=false;
  b.innerHTML='<b>Susiha ang impormasyon sa matag file</b><div class="cap">Ang matag kanta sa sulod sa file awtomatik ma-hiwa ug ma-search (titulo, artist, lyrics, chords). Ang titulo ug petsa sa ubos gi-guess gikan sa ngalan sa file.</div>'
-  +STAGE.map((s,i)=>'<div class="stg" data-i="'+i+'"><div class="rf">'+esc(s.file.name)+' \u00b7 '+kb(s.file.size)+'</div><div class="bar"><label class="full">Titulo sa file<input data-f="title" value="'+esc(s.title)+'"></label><label>Singer / worship leader<input data-f="singer" value="'+esc(s.singer)+'" placeholder="Optional"></label><label>Petsa<input type="date" data-f="date" value="'+esc(s.date)+'"></label><button class="btn alt sm" data-act="rs">Tangtanga</button></div></div>').join('')
+  +STAGE.map((s,i)=>'<div class="stg" data-i="'+i+'"><div class="rf">'+esc(s.file.name)+' \u00b7 '+kb(s.file.size)+'</div><div class="bar"><label class="full">Titulo sa file<input data-f="title" value="'+esc(s.title)+'"></label><label>Singer / worship leader<input data-f="singer" value="'+esc(s.singer)+'" placeholder="Optional"></label><label>Petsa<input type="date" data-f="date" disabled title="Ang petsa gikan sa file; dili ma-edit" style="opacity:.85;cursor:not-allowed" value="'+esc(s.date)+'"><small data-dl style="color:var(--red);font-weight:700">'+esc(longDate(s.date))+'</small></label><button class="btn alt sm" data-act="rs">Tangtanga</button></div></div>').join('')
   +'<div class="bar"><button class="btn" id="stok">I-save sa Dashboard ('+STAGE.length+')</button><button class="btn alt" id="stno">Isira</button></div>'}
 async function stageFiles(files){
  for(const f of Array.from(files).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
@@ -820,6 +820,8 @@ $('lrf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f
 $('lbo').onclick=()=>{const l=[...SEL].map(songAt).filter(Boolean);SEL.clear();openSongs(l);render()};
 $('lbc').onclick=()=>{SEL.clear();render()};
 $('lstage').addEventListener('input',e=>{const f=e.target.dataset.f,box=e.target.closest('.stg');if(f&&box)STAGE[+box.dataset.i][f]=e.target.value});
+$('lres').addEventListener('input',e=>{if(e.target.dataset.f==='date'){const d=e.target.parentNode.querySelector('[data-dl]');if(d)d.textContent=longDate(e.target.value)}});
+$('lstage').addEventListener('input',e=>{if(e.target.dataset.f==='date'){const d=e.target.parentNode.querySelector('[data-dl]');if(d)d.textContent=longDate(e.target.value)}});
 $('lstage').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='stok')saveStage();else if(b.id==='stno'){STAGE=[];renderStage()}
  else if(b.dataset.act==='rs'){STAGE.splice(+b.closest('.stg').dataset.i,1);renderStage()}});
