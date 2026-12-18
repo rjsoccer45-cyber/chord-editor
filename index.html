@@ -253,8 +253,8 @@ $('xw').onclick=async()=>{say('Naghimo og Word file…');try{
  await saveFile(fname('docx'),await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}catch(e){say('Wala ma-himo ang Word file: '+e.message)}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(transpose($('ed').value,shift));say('Na-copy na.')}catch(e){$('ed').select();say('Dili ma-copy awtomatik; pilia ug i-copy kamo.')}};
 $('imp').onclick=()=>$('file').click();
-let CHAIN=Promise.resolve();const fkey=f=>f.name+'|'+f.size+'|'+f.lastModified,SEENF=new Set();
-function qImport(f){return CHAIN=CHAIN.then(async()=>{const k=fkey(f);if(SEENF.has(k)){say('Naa na sa lista: '+f.name);return}SEENF.add(k);try{await importFile(f)}catch(err){SEENF.delete(k);say('Dili mabasa ang '+f.name+' ('+err.message+')')}})}
+let CHAIN=Promise.resolve();const fkey=f=>f.name+'|'+f.size+'|'+f.lastModified;
+function qImport(f){return CHAIN=CHAIN.then(async()=>{if(PEND.some(s=>s._k===fkey(f))){say('Naa na sa pick list: '+f.name);return}try{await importFile(f)}catch(err){say('Dili mabasa ang '+f.name+' ('+err.message+')')}})}
 $('file').onchange=async e=>{const fl=Array.from(e.target.files).sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name,undefined,{numeric:true}));for(const f of fl)qImport(f);e.target.value=''};
 const HDR=/^\s*(Jesus.{0,3}\s*Love Fellowship(\s*[\u2014\u2013-]\s*Chord Chart)?|Chord Chart\b.*|Petsa:.*)\s*$|\bJesus.{0,3}\s*Love Fellowship\b|Chord Editor and Translator|Petsa:\s*\w+ \d+, \d{4}/i;
 function cleanSpacing(t){return t.split('\n').map(l=>{l=l.replace(/\s+$/,'');if(isChordLine(l)&&!/\|/.test(l))return l;const ind=l.match(/^\s*/)[0];return ind+l.slice(ind.length).replace(/(\S)[ \t\u00a0]{2,}(?=\S)/g,'$1 ')}).join('\n')}
@@ -381,7 +381,7 @@ $('ts').onchange=render;
 $('co').onchange=render;
 function compress(L){const o=[];L.forEach((l,i)=>{if(l.trim()===''){if(!o.length||o[o.length-1]==='')return;const nx=L.slice(i+1).find(q=>q.trim()!=='');if(nx&&lab(nx))o.push('');return}o.push(l)});return o}
 function wipe(all){if(!all&&!songs.some(x=>x.sel)){say('Walay napili nga i-papas.');return}
- songs=songs.filter(x=>all?false:!x.sel);$('pick').hidden=true;$('file').value='';
+ songs=songs.filter(x=>all?false:!x.sel);PEND=[];$('pick').hidden=true;$('file').value='';
  if(!songs.length)add('Bag-ong kanta','');else open(songs[0]);save();list();say(all?'Na-clear na ang tanan nga kanta.':'Na-papas na ang napili.')}
 function twoStep(b,label,fn){let t;b.onclick=()=>{if(b.dataset.arm){clearTimeout(t);delete b.dataset.arm;b.textContent=label;fn()}else{b.dataset.arm=1;b.textContent='Sigurado? I-click balik';t=setTimeout(()=>{delete b.dataset.arm;b.textContent=label},4000)}}}
 twoStep($('clrsel'),'Papas ang napili',()=>wipe(false));twoStep($('clrall'),'Papas tanan nga kanta',()=>wipe(true));
@@ -459,7 +459,7 @@ async function importFile(f){
  if(ext==='txt')c=[tidy((await f.text()).split(/\r?\n/),base)];else if(ext==='docx')c=await readDocx(f,base);else if(ext==='pdf')c=await readPdf(f,base);else if(/^(jpe?g|png|webp|bmp|gif)$/.test(ext)||(f.type||'').startsWith('image/'))c=[await readImage(f,base)];
  c=c.filter(s=>s.text.trim());
  if(!c.length){say('Walay nakit-ang kanta sa '+f.name+'.');return}
- c.forEach(s=>{s._f=f.name;s.on=c.length===1});PEND.push(...c);showPick()}
+ c.forEach(s=>{s._f=f.name;s._k=fkey(f);s.on=c.length===1});PEND.push(...c);showPick()}
 let PEND=[];
 function showPick(){
  const box=$('pick');if(!PEND.length){box.hidden=true;return}
@@ -476,8 +476,8 @@ function showPick(){
  const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
  const mk=(t,cls,fn)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=t;b.onclick=fn;row.appendChild(b)};
  mk('I-import ang napili','',()=>{let n=0;PEND.forEach(s=>{if(s.on){songs.push({title:s.title,text:s.text});n++}});
-  if(n){const last=songs[songs.length-1];songs=songs.filter(x=>!isEmpty(x));if(!songs.includes(last))songs.push(last);open(last);say('Na-import ang '+n+' ka kanta. Susiha ang chords ug i-edit kung kinahanglan.')}PEND=[];SEENF.clear();showPick()});
- mk('Pili tanan','alt',()=>{PEND.forEach(s=>s.on=true);showPick()});mk('Wala','alt',()=>{PEND.forEach(s=>s.on=false);showPick()});mk('Isira','alt',()=>{PEND=[];SEENF.clear();showPick()});
+  if(n){const last=songs[songs.length-1];songs=songs.filter(x=>!isEmpty(x));if(!songs.includes(last))songs.push(last);open(last);say('Na-import ang '+n+' ka kanta. Susiha ang chords ug i-edit kung kinahanglan.')}PEND=[];showPick()});
+ mk('Pili tanan','alt',()=>{PEND.forEach(s=>s.on=true);showPick()});mk('Wala','alt',()=>{PEND.forEach(s=>s.on=false);showPick()});mk('Isira','alt',()=>{PEND=[];showPick()});
  box.appendChild(row);say('Pilia ang kanta nga i-import sa taas, dayon i-click ang "I-import ang napili". Pwede pa ka mag-attach og dugang nga larawan; mo-dugang ra sa lista.')}
 
 try{songs=JSON.parse(localStorage.getItem('jlf_songs')||'[]')}catch(e){songs=[]}
