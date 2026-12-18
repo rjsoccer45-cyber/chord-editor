@@ -159,7 +159,15 @@ main[hidden]{display:none}
 <input type="file" id="lfile" accept=".pdf,.docx" multiple hidden><input type="file" id="lrf" accept=".json,application/json" hidden>
 <div id="lbulk" class="bulk" hidden><span id="lbn"></span><button class="btn sm" id="lbo">Ablihi sa Editor</button><button class="btn alt sm" id="lbc">Wala</button></div>
 <div id="lstage" class="card" hidden></div>
-<div class="cap">Ang mga file gitipigan <b>online</b> ug awtomatik makita sa laptop ug mobile (kung naka-login sa parehas nga claude.ai account). May kopya usab sa device para magamit bisan offline. Mahimo gihapon ang <b>Backup</b>.</div><div class="cap" id="cstat" role="status"></div>
+<div class="cap">Ang mga file ma-save <b>online</b> (sa GitHub repo sa site) ug makita sa laptop ug mobile. May kopya usab sa device para magamit bisan offline. Mahimo gihapon ang <b>Backup</b>.</div>
+<div class="cap" id="cstat" role="status"></div>
+<div class="bar"><button class="btn alt sm" id="csync">↻ I-sync karon</button><button class="btn alt sm" id="cset">⚙ Setup online (laptop)</button></div>
+<div id="cpanel" class="card" hidden>
+<b>Online sync gamit ang GitHub</b>
+<div class="cap">Mobile: wala'y i-setup, abli lang ang parehas nga site. Laptop (diin ka mag-save): maghimo og token sa GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate. Repository access: ang repo ra niini nga site. Permissions → Contents: <b>Read and write</b>. I-paste dinhi ang token (matipig sa browser sa maong laptop ra).</div>
+<div class="bar"><label class="full">GitHub token<input id="ctok" type="password" autocomplete="off" placeholder="github_pat_… (ibilin nga blangko kung dili usbon)"></label><label>Owner<input id="cown"></label><label>Repo<input id="crepo"></label></div>
+<div class="bar"><button class="btn sm" id="cok">I-save</button><button class="btn alt sm" id="crm">Tangtangon ang token</button></div>
+</div>
 <div id="lres"></div>
 </section>
 </main>
@@ -548,74 +556,113 @@ const MC=['Enero','Pebrero','Marso','Abril','Mayo','Hunyo','Hulyo','Agosto','Sep
 const dbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('jlf_lib',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const tx=async(mode,fn)=>{const d=await dbOpen();return new Promise((res,rej)=>{const t=d.transaction('files',mode);let out;const r=fn(t.objectStore('files'));if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
 const dbAll=()=>tx('readonly',s=>s.getAll()),dbRaw=r=>tx('readwrite',s=>s.put(r)),dbGet=id=>tx('readonly',s=>s.get(id)),dbDelRaw=id=>tx('readwrite',s=>s.delete(id));
-// ===== Online sync: ang mga file ma-save online (db + assets) aron makita sa laptop ug mobile =====
-let CL=null,SYNCQ=Promise.resolve();
+// ===== Online sync gamit ang GitHub repo (library/index.json + library/files/*) =====
+// Basa: bisan kinsa (public). Sulat: kinahanglan og GitHub token (sa laptop ra).
+const GH={o:'',r:'',t:''};let ON=false,SYNCQ=Promise.resolve(),LASTSYNC=0;
 const MIME={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
 const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const cst=t=>{const n=document.getElementById('cstat');if(n)n.textContent=t};
 const syncQ=fn=>{const p=SYNCQ.then(fn);SYNCQ=p.catch(()=>{});return p};
-async function toAsset(r){
- if(r.type==='pdf')return{blob:r.blob.slice(0,r.blob.size,'application/pdf'),opt:{type:'application/pdf'},enc:''};
- const u=new Uint8Array(await r.blob.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
- return{blob:new Blob([btoa(t)],{type:'text/plain'}),opt:{type:'text/plain'},enc:'b64'}}
-async function fromAsset(d){
- const res=await fetch('/_blob/'+d.aid);if(!res.ok)throw new Error('HTTP '+res.status);
- if(d.enc==='b64'){const bin=atob((await res.text()).trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:MIME[d.type]||''})}
- return new Blob([await res.arrayBuffer()],{type:MIME[d.type]||''})}
-function metaOf(r){const{blob,id,...m}=r;let o=JSON.parse(JSON.stringify(m));
- if(JSON.stringify(o).length>200000)o={...o,songs:[],text:'',parsed:false};return o}
+const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+function loadCfg(){
+ GH.t=lsGet('jlf_gh_token');GH.o=lsGet('jlf_gh_owner');GH.r=lsGet('jlf_gh_repo');
+ if(!GH.o||!GH.r){const h=location.hostname;if(/\.github\.io$/i.test(h)){GH.o=h.split('.')[0];GH.r=(location.pathname.split('/')[1]||'').replace(/\.html?$/i,'')||GH.o+'.github.io'}}
+ ON=!!(GH.o&&GH.r)}
+const u8b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
+const b64u8=b=>{const bin=atob(b.replace(/\s/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+function gh(path,o){o=o||{};
+ const h={Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'};if(GH.t)h.Authorization='Bearer '+GH.t;if(o.body)h['Content-Type']='application/json';
+ return fetch('https://api.github.com/repos/'+GH.o+'/'+GH.r+'/contents/'+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'})}
+async function readIndex(strict){
+ let r=null;try{r=await gh('library/index.json')}catch(e){}
+ if(r&&r.status===404)return{list:[],sha:null,fresh:true};
+ if(r&&r.ok){const j=await r.json();let txt;
+  if(j.content&&j.encoding==='base64')txt=new TextDecoder().decode(b64u8(j.content));else{const rr=await gh('library/index.json',{raw:1});txt=await rr.text()}
+  return{list:JSON.parse(txt||'[]'),sha:j.sha,fresh:true}}
+ if(strict)throw new Error('Dili maabot ang GitHub'+(r?' ('+r.status+')':''));
+ try{const p=await fetch('library/index.json?t='+Date.now(),{cache:'no-store'});
+  if(p.ok)return{list:await p.json(),sha:null,fresh:false};if(p.status===404)return{list:[],sha:null,fresh:false}}catch(e){}
+ throw new Error('Dili mabasa ang online library (susiha ang internet)')}
+async function updIndex(fn){
+ for(let n=0;n<5;n++){
+  const{list,sha}=await readIndex(true),out=fn(list);
+  const body={message:'Dashboard sync',content:u8b64(new TextEncoder().encode(JSON.stringify(out)))};if(sha)body.sha=sha;
+  const r=await gh('library/index.json',{method:'PUT',body});
+  if(r.ok)return;if(r.status===409||r.status===422)continue;
+  throw new Error(r.status===401||r.status===403||r.status===404?'Sayop o kulang ang permiso sa token ('+r.status+')':'GitHub '+r.status)}
+ throw new Error('Nag-conflict ang sync, sulayi usab')}
+async function putBlob(path,u8){
+ let sha;const g=await gh(path);if(g.ok){try{sha=(await g.json()).sha}catch(e){}}
+ const body={message:'Dashboard file',content:u8b64(u8)};if(sha)body.sha=sha;
+ const r=await gh(path,{method:'PUT',body});if(!r.ok)throw new Error(r.status===401||r.status===403||r.status===404?'Sayop o kulang ang permiso sa token ('+r.status+')':'Wala ma-upload ('+r.status+')')}
+async function delBlob(path){const g=await gh(path);if(!g.ok)return;const sha=(await g.json()).sha;await gh(path,{method:'DELETE',body:{message:'Dashboard delete',sha}})}
+async function getBlob(d){const type=MIME[d.type]||'';
+ try{const r=await fetch(d.fp+'?t='+d.mt,{cache:'no-store'});if(r.ok)return new Blob([await r.arrayBuffer()],{type})}catch(e){}
+ const r=await gh(d.fp,{raw:1});if(!r.ok)throw new Error('HTTP '+r.status);return new Blob([await r.arrayBuffer()],{type})}
+function metaOf(r){const{blob,id,cl,...m}=r;const o=JSON.parse(JSON.stringify(m));
+ if(o.source!=='export'){delete o.songs;delete o.text;delete o.parsed}return o}
 async function pushRec(r){
- if(!CL||!r.uid||!r.blob)return;
- let aid=r.aid,enc=r.enc||'';
- if(!aid||r.asz!==r.blob.size){
-  if(!CL.assets)throw new Error('Editor lang ang maka-upload sa file');
-  const a=await toAsset(r),u=await CL.assets.upload(a.blob,a.opt);const prev=r.aid;aid=u.id;enc=a.enc;
-  if(prev&&prev!==aid){try{await CL.assets.delete(prev)}catch(e){}}}
- const nr={...r,aid,enc,asz:r.blob.size,cl:1};
- await CL.db.doc('files/'+r.uid).set(metaOf(nr));
- const cur=await dbGet(r.id);if(cur&&cur.mt===r.mt)await dbRaw({...cur,aid,enc,asz:nr.asz,cl:1})}
+ if(!ON||!r.uid||!r.blob)return;if(!GH.t)throw new Error('NOTOKEN');
+ let fp=r.fp;
+ if(!fp||r.asz!==r.blob.size){fp='library/files/'+r.uid+'.'+r.type;await putBlob(fp,new Uint8Array(await r.blob.arrayBuffer()))}
+ const nr={...r,fp,asz:r.blob.size};
+ await updIndex(list=>{const m=metaOf(nr),i=list.findIndex(x=>x.uid===r.uid);if(i<0)list.push(m);else list[i]=m;return list});
+ const cur=await dbGet(r.id);if(cur&&cur.mt===r.mt)await dbRaw({...cur,fp,asz:nr.asz,cl:1})}
+const pushErr=e=>cst(e&&e.message==='NOTOKEN'?'\u2601 Na-save sa device; wala pa ma-upload online. I-setup ang \u2699 token sa laptop.':'\u2601 Wala ma-sync: '+((e&&e.message)||'error'));
 const dbPut=async r=>{
  r={...r,uid:r.uid||uidNew(),mt:Date.now()};
  const id=await dbRaw(r);
- if(CL){const rec={...r,id};syncQ(()=>pushRec(rec)).then(()=>cst('\u2601 Na-sync online')).catch(e=>cst('\u2601 Wala ma-sync: '+((e&&(e.message||e.code))||'error')))}
+ if(ON){const rec={...r,id};syncQ(()=>pushRec(rec)).then(()=>cst('\u2601 Na-sync online')).catch(pushErr)}
  return id};
 const dbDel=async id=>{const r=await dbGet(id);await dbDelRaw(id);
- if(CL&&r&&r.uid)syncQ(async()=>{await CL.db.doc('files/'+r.uid).delete();if(r.aid&&CL.assets){try{await CL.assets.delete(r.aid)}catch(e){}}}).catch(()=>{})};
-function reconcile(snap){return syncQ(async()=>{
- const final=!snap.metadata.fromCache,R=new Map();
- snap.docs.forEach(x=>{const d=x.data();if(d&&d.uid)R.set(d.uid,d)});
- const L=await dbAll(),byUid=new Map(L.filter(x=>x.uid).map(x=>[x.uid,x]));let changed=false,fails=0;
+ if(ON&&r&&r.uid&&r.cl)syncQ(async()=>{if(!GH.t)throw new Error('NOTOKEN');await updIndex(l=>l.filter(x=>x.uid!==r.uid));if(r.fp)await delBlob(r.fp)}).catch(e=>cst(e&&e.message==='NOTOKEN'?'\u2601 Napapas sa device ra; kinahanglan ang token sa laptop aron mapapas online.':'\u2601 Wala mapapas online: '+((e&&e.message)||'error')))};
+function reconcile(res){return syncQ(async()=>{
+ const R=new Map(res.list.filter(d=>d&&d.uid).map(d=>[d.uid,d]));
+ const L=await dbAll(),byUid=new Map(L.filter(x=>x.uid).map(x=>[x.uid,x]));let changed=false,fails=0,pend=0,lastErr='';
+ const canPush=GH.t&&res.fresh;
  for(const[uid,d]of R){const l=byUid.get(uid);
   try{
    if(!l){
     const old=L.find(x=>!x.uid&&x.name===d.name&&x.size===d.size);
-    if(old){await dbRaw({...d,id:old.id,blob:old.blob,cl:1});changed=true;continue}
-    await dbRaw({...d,blob:await fromAsset(d),cl:1});changed=true}
-   else if(d.mt>(l.mt||0)){await dbRaw({...d,id:l.id,blob:d.aid!==l.aid?await fromAsset(d):l.blob,cl:1});changed=true}
-   else if(final&&(l.mt||0)>d.mt)await pushRec(l);
+    if(old){await dbRaw({...old,...d,id:old.id,blob:old.blob,cl:1});changed=true;continue}
+    await dbRaw({...d,blob:await getBlob(d),cl:1});changed=true}
+   else if(d.mt>(l.mt||0)){const same=d.fp===l.fp;
+    await dbRaw({...l,...d,id:l.id,blob:same?l.blob:await getBlob(d),...(same||d.source==='export'?{}:{songs:[],text:'',parsed:false}),cl:1});changed=true}
+   else if((l.mt||0)>d.mt){if(canPush)await pushRec(l);else pend++}
    else if(!l.cl)await dbRaw({...l,cl:1})
-  }catch(e){fails++}}
- if(final)for(const l of L){
+  }catch(e){fails++;lastErr=e&&e.message||''}}
+ for(const l of L){
   if(l.uid&&R.has(l.uid))continue;
   try{
-   if(l.uid&&l.cl){await dbDelRaw(l.id);changed=true;continue}
-   const nl=l.uid?l:{...l,uid:uidNew(),mt:l.mt||Date.now()};
-   if(!l.uid)await dbRaw(nl);
-   await pushRec(nl)
-  }catch(e){fails++}}
+   if(l.uid&&l.cl){if(res.fresh){await dbDelRaw(l.id);changed=true}continue}
+   if(canPush){const nl=l.uid?l:{...l,uid:uidNew(),mt:l.mt||Date.now()};if(!l.uid)await dbRaw(nl);await pushRec(nl)}else pend++
+  }catch(e){fails++;lastErr=e&&e.message||''}}
  if(changed)await refresh();
- cst('\u2601 Naka-sync online'+(fails?' \u00b7 '+fails+' ka file ang wala ma-sync (susiha ang internet)':'')+' \u00b7 '+R.size+' ka file online')})}
-async function cloudStart(){
- if(typeof claude==='undefined'||!claude.use){cst('Sa device ra ang storage (dili konektado sa online).');return}
- cst('\u2601 Nagkonekta sa online\u2026');
- let db=null,assets=null;
- try{db=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),25000))])}catch(e){}
- try{assets=await claude.use('assets')}catch(e){}
- if(!db){cst('Sa device ra ang storage: dili makakonekta sa online. I-abli ang link samtang naka-login sa claude.ai.');return}
- CL={db,assets};
- if(!assets)cst('\u2601 Makita ra nimo ang mga file; ang Editor/owner lang ang maka-upload.');
- const t=setTimeout(()=>cst('\u2601 Wala pa maabot ang online; gipakita ang naa sa device.'),10000);
- db.collection('files').onSnapshot(snap=>{clearTimeout(t);reconcile(snap).catch(()=>{})},e=>{clearTimeout(t);cst('\u2601 Problema sa online: '+((e&&e.code)||'error'))})}
+ LASTSYNC=Date.now();
+ cst('\u2601 Naka-sync \u00b7 '+R.size+' ka file online'+(res.fresh?'':' (gikan sa site cache)')
+  +(pend?' \u00b7 '+pend+' ka file sa device ang wala pa ma-upload (i-setup ang \u2699 token sa laptop)':'')
+  +(fails?' \u00b7 '+fails+' ang naay error'+(lastErr?': '+lastErr:''):''))})}
+async function syncNow(){
+ if(!ON){cst('\u2601 Wala pa ma-setup ang online. I-click ang \u2699 Setup online.');return}
+ cst('\u2601 Nag-sync\u2026');
+ try{await reconcile(await readIndex(false))}catch(e){cst('\u2601 '+((e&&e.message)||'Dili maabot ang online')+' \u00b7 ang naa sa device ang gipakita')}}
+function cloudStart(){
+ loadCfg();
+ const $$=id=>document.getElementById(id),P=$$('cpanel');
+ $$('csync').onclick=syncNow;
+ $$('cset').onclick=()=>{P.hidden=!P.hidden;$$('ctok').value='';$$('cown').value=GH.o;$$('crepo').value=GH.r};
+ $$('cok').onclick=async()=>{
+  const o=$$('cown').value.trim(),r=$$('crepo').value.trim(),t=$$('ctok').value.trim()||GH.t;
+  if(!o||!r){cst('\u2601 I-type ang owner ug repo.');return}
+  if(t){try{const x=await fetch('https://api.github.com/repos/'+o+'/'+r,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
+    if(!x.ok){cst('\u2601 Dili mo-work ang token/repo ('+x.status+'). Susiha ang token ug ang permiso (Contents: Read and write).');return}
+    const j=await x.json();if(j.permissions&&!j.permissions.push){cst('\u2601 Walay write permission ang token sa maong repo.');return}
+   }catch(e){cst('\u2601 Dili maabot ang GitHub.');return}}
+  lsSet('jlf_gh_owner',o);lsSet('jlf_gh_repo',r);lsSet('jlf_gh_token',t);loadCfg();P.hidden=true;syncNow()};
+ $$('crm').onclick=()=>{lsSet('jlf_gh_token','');loadCfg();P.hidden=true;cst('\u2601 Natangtang ang token sa device. Pagbasa ra karon.')};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ON&&Date.now()-LASTSYNC>20000)syncNow()});
+ window.addEventListener('online',()=>{if(ON)syncNow()});
+ syncNow()}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const pad=n=>String(n).padStart(2,'0');
@@ -655,7 +702,7 @@ async function refresh(){
 async function migrate(){ // mga daan nga na-save nga wala pa ma-hiwa ang mga kanta
  if(migrating)return;const todo=DB.filter(r=>r.type&&r.source!=='export'&&!r.parsed&&!(r.songs&&r.songs.length));if(!todo.length)return;
  migrating=true;
- try{for(const r of todo){say('Ginabasa ang mga kanta sa '+r.name+'…');const p=await parseFile(r.blob,r.type,guessTitle(r.name));await dbPut({...r,songs:p.songs,text:p.text||r.text||'',parsed:true})}
+ try{for(const r of todo){say('Ginabasa ang mga kanta sa '+r.name+'…');const p=await parseFile(r.blob,r.type,guessTitle(r.name));await dbRaw({...r,songs:p.songs,text:p.text||r.text||'',parsed:true})}
   DB=await dbAll();H=new Map();DB.forEach(r=>{const S=r.songs||[];H.set(r.id,{m:norm([r.title,r.singer,r.name,MN[r.month-1],MC[r.month-1],r.year,r.date].join(' ')),t:norm(r.text),s:S.map(x=>norm(x.title+' '+x.artist+' '+x.text))})});
   fill();render();say('Na-index na ang mga kanta sa sulod sa mga file.')}catch(e){}
  migrating=false}
