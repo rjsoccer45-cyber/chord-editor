@@ -777,7 +777,7 @@ function snippet(s,q){ // ipakita kung asa sa sulod sa kanta ang nakit-an
  const lines=s.text.split('\n');for(const l of lines){const n=norm(l);if(hit.every(t=>n.includes(t))||n.includes(hit[0]))return l.trim().slice(0,90)}return ''}
 function songHTML(r,i,q){
  const s=r.songs[i],k=r.id+':'+i,sn=q.length?snippet(s,q):'';
- return '<div class="sg"><input type="checkbox" data-k="'+k+'"'+(SEL.has(k)?' checked':'')+' aria-label="Pilia"><div class="sgt"><b>'+esc(s.title)+'</b>'
+ return '<div class="sg"><div class="sgt"><b>'+esc(s.title)+'</b>'
   +(s.artist?' <span class="chip">'+esc(s.artist)+'</span>':'')+(s.key?' <span class="chip">Key: '+esc(s.key)+'</span>':'')
   +(sn?'<div class="snip">\u2026 '+esc(sn)+'</div>':'')+'</div><button class="btn alt sm" data-act="so" data-i="'+i+'">Ablihi sa Editor</button></div>'}
 function recHTML(o,q){
@@ -933,7 +933,7 @@ $('lres').addEventListener('click',async e=>{const b=e.target.closest('button'),
  if(a==='pv')preview(r);
  else if(a==='dl')dlBlob(r.name,r.blob);
  else if(a==='so'){const i=+b.dataset.i;if(!r.songs[i])return;
-  openSongs(r.songs);const k=songs.length-r.songs.length;songs.forEach((x,j)=>x.sel=j>=k);open(songs[k+i]);
+  openSongs([r.songs[i]]);const one=songs[songs.length-1];songs.forEach(x=>x.sel=x===one);open(one);
   if(r.date)$('exdate').value=r.date;$('exsinger').value=r.singer||'';['input','change'].forEach(t=>$('exdate').dispatchEvent(new Event(t)))}
  else if(a==='oa'){openSongs(r.songs||[]);const n=(r.songs||[]).length;songs.forEach((x,i)=>x.sel=i>=songs.length-n);list();
   if(r.date)$('exdate').value=r.date;$('exsinger').value=r.singer||'';['input','change'].forEach(t=>$('exdate').dispatchEvent(new Event(t)))}
