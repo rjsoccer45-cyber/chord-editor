@@ -763,10 +763,10 @@ function recHTML(o,q){
  const r=o.r;
  if(editId===r.id)return '<div class="rec" data-id="'+r.id+'"><div class="ri"><label>Titulo sa file<input data-f="title" value="'+esc(r.title)+'"></label><label>Singer / worship leader<input data-f="singer" value="'+esc(r.singer)+'"></label><label>Petsa<input type="date" data-f="date" disabled title="Ang petsa gikan sa file; dili ma-edit" style="opacity:.85;cursor:not-allowed" value="'+esc(r.date)+'"><small data-dl style="color:var(--red);font-weight:700">'+esc(longDate(r.date))+'</small></label><div class="ra"><button class="btn sm" data-act="sv">I-save</button><button class="btn alt sm" data-act="cx">Kansela</button></div></div></div>';
  const S=r.songs||[];
- return '<div class="rec" data-id="'+r.id+'"><div class="ric">'+(r.type==='pdf'?'PDF':'DOC')+'</div><div class="rb"><div class="rt">'+esc(r.title||r.name)+'</div>'
+ return '<div class="rec" data-id="'+r.id+'"><div class="ric">'+(r.type==='pdf'?'PDF':'DOC')+'</div><div class="rb"><div class="rt">'+esc((r.title||r.name)+((r.name.match(/ edited \d+(?=\.\w+$)/)||[''])[0]))+'</div>'
   +'<div class="rm"><span class="chip">\uD83D\uDCC5 '+esc(longDate(r.date))+'</span>'+(r.singer?'<span class="chip">\uD83C\uDFA4 '+esc(r.singer)+'</span>':'')+(S.length?'<span class="chip">'+S.length+' ka kanta</span>':'')+'</div>'
   +'<div class="rf">'+esc(r.name)+' \u00b7 '+kb(r.size||0)+'</div></div>'
-  +'<div class="ra"><button class="btn sm" data-act="pv">\uD83D\uDC41 Tan-awon</button><button class="btn alt sm" data-act="dl">I-download</button>'+(S.length?'<button class="btn alt sm" data-act="oa">Ablihi tanan</button>':'')+'<button class="btn alt sm" data-act="ei">I-edit ang info</button><button class="btn alt sm" data-act="rm">Papas</button></div>'
+  +'<div class="ra"><button class="btn sm" data-act="pv">\uD83D\uDC41 Tan-awon</button><button class="btn alt sm" data-act="dl">I-download</button>'+(S.length?'<button class="btn alt sm" data-act="oa">\u270F I-edit (tanan)</button>':'')+'<button class="btn alt sm" data-act="ei">I-edit ang info</button><button class="btn alt sm" data-act="rm">Papas</button></div>'
   +(S.length?'<div class="sgs">'+o.ss.map(i=>songHTML(r,i,q)).join('')+'</div>':'')+'</div>'}
 function render(){
  stats();updBulk();const L=results(),q=toks(),so=$('so').value;
@@ -838,7 +838,18 @@ async function saveExport(name,data){
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  if(ready)await refresh()}
 const _sf=saveFile;
+// "edited N": parehas nga kanta = parehas nga ngalan; nausab = sunod nga numero
+async function editedName(name){
+ const ext=name.slice(name.lastIndexOf('.')),strip=n=>n.replace(/\.(pdf|docx)$/i,'').replace(/ edited \d+$/,''),base=strip(name);
+ const same=(await dbAll()).filter(r=>strip(r.name)===base);if(!same.length)return name;
+ const src=songs.filter(x=>x.sel&&!isEmpty(x)),sig=l=>JSON.stringify((l||[]).map(x=>[x.title,x.text]));
+ const now=sig(mkSongs((src.length?src:[cur]).map(x=>({title:x.title,text:transpose(x.text,x.shift||0)}))));
+ const num=r=>+((r.name.match(/ edited (\d+)\.\w+$/)||[])[1]||0);
+ const hit=same.filter(r=>sig(r.songs)===now).sort((a,b)=>num(b)-num(a))[0];
+ const n=hit?num(hit):Math.max(...same.map(num))+1;
+ return base+(n?' edited '+n:'')+ext}
 window.saveFile=async function(name,data){
+ if(kindOf(name)){try{name=await editedName(name)}catch(e){}}
  await _sf(name,data);
  try{if($('exsave')&&$('exsave').checked&&data instanceof Blob&&kindOf(name)){await saveExport(name,data);say($('st').textContent+' \u00b7 Na-save usab sa Dashboard \u2713')}}catch(e){say($('st').textContent+' \u00b7 (Wala ma-save sa Dashboard: '+e.message+')')}};
 
@@ -904,8 +915,11 @@ $('lres').addEventListener('click',async e=>{const b=e.target.closest('button'),
  const id=+box.dataset.id,r=DB.find(x=>x.id===id);if(!r)return;const a=b.dataset.act;
  if(a==='pv')preview(r);
  else if(a==='dl')dlBlob(r.name,r.blob);
- else if(a==='so'){const s=r.songs[+b.dataset.i];if(s)openSongs([s])}
- else if(a==='oa')openSongs(r.songs||[]);
+ else if(a==='so'){const i=+b.dataset.i;if(!r.songs[i])return;
+  openSongs(r.songs);const k=songs.length-r.songs.length;songs.forEach((x,j)=>x.sel=j>=k);open(songs[k+i]);
+  if(r.date)$('exdate').value=r.date;$('exsinger').value=r.singer||'';['input','change'].forEach(t=>$('exdate').dispatchEvent(new Event(t)))}
+ else if(a==='oa'){openSongs(r.songs||[]);const n=(r.songs||[]).length;songs.forEach((x,i)=>x.sel=i>=songs.length-n);list();
+  if(r.date)$('exdate').value=r.date;$('exsinger').value=r.singer||'';['input','change'].forEach(t=>$('exdate').dispatchEvent(new Event(t)))}
  else if(a==='ei'){editId=id;render()}
  else if(a==='cx'){editId=null;render()}
  else if(a==='sv'){const g=f=>box.querySelector('[data-f="'+f+'"]').value;const date=g('date');await dbPut({...r,title:g('title').trim()||r.name,singer:g('singer').trim(),date,...ym(date)});editId=null;await refresh()}
