@@ -98,6 +98,27 @@ main[hidden]{display:none}
 .pvb canvas{display:block;width:100%;max-width:800px;height:auto;margin:0 auto 10px;background:#fff}
 .pvd{max-width:800px;margin:auto;background:#fff;color:#222;padding:14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
 @media print{#tabs,#viewLib,header,aside,.bar,.cap,#ed,#msg,footer{display:none!important}main{display:block;padding:0}.card,.split{border:0;padding:0;display:block}#pv{border:0;min-height:0}}
+/* ===== Phone layout (Android ug iPhone) ===== */
+@media(max-width:860px){
+ header{background:var(--card);border-bottom:1px solid var(--line)}header img{width:36px;height:36px}h1{font-size:15px}
+ main{gap:12px;padding:10px}
+ aside,.card{border-radius:10px;padding:12px}
+ aside h3{text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)}
+ #list{max-height:30vh}
+ .bar{margin-bottom:10px}.bar label{font-size:13px}
+ .btn{min-height:46px;line-height:1.2}
+ details.mg{border:1px solid var(--line);border-radius:10px;padding:0 10px;margin:10px 0}
+ details.mg>summary{min-height:46px;line-height:46px;font-weight:700;cursor:pointer}
+ details.mg>.bar,details.mg>div{margin:0 0 10px}
+ details.mg .full{grid-column:1/-1}
+ textarea{min-height:40vh;font-size:14px}#pv{min-height:0;font-size:13px}
+ #st{position:fixed;left:10px;right:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;margin:0}
+ #lstats,#viewLib .lh+#lstats{display:none}
+ .rec{padding:12px;gap:8px}.ric{display:none}.rb{flex:1 1 100%}
+ .ra{display:grid;grid-template-columns:1fr 1fr}.ra .btn{width:100%}.ra .btn[data-act=pv]{grid-column:1/-1}
+ .sg{flex-wrap:nowrap;gap:8px}.sg .btn{flex:0 0 auto;width:auto;font-size:12px;min-height:40px;max-width:92px}
+ .sg .chip{display:inline-block;margin-top:2px}
+}
 </style>
 </head>
 <body>
@@ -923,6 +944,22 @@ $('lres').addEventListener('click',async e=>{const b=e.target.closest('button'),
 $('fm').innerHTML='<option value="">Tanang bulan</option>'+MN.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
 dbAll().then(()=>refresh()).catch(()=>{});
 cloudStart();
+})();
+</script>
+<script>
+// ===== Phone: i-grupo ang mga settings aron dili gubot =====
+(()=>{if(!matchMedia('(max-width:860px)').matches)return;
+ const $=id=>document.getElementById(id),box=id=>$(id).closest('label')||$(id);
+ function group(title,ids,open){const d=document.createElement('details'),m=document.createElement('summary'),b=document.createElement('div');
+  d.className='mg';d.open=!!open;m.textContent=title;b.className='bar';d.append(m,b);ids.forEach(id=>b.appendChild(box(id)));return d}
+ const card=$('ed').closest('section'),split=card.querySelector('.split');
+ split.after(group('I-save ug Export',['exdate','exsinger','xp','xw','exname','exsave','dl','cp'],true));
+ split.after(group('Uban pang settings',['from','acc','ts','co','apply','fix']));
+ const aside=$('imp').closest('aside');
+ aside.appendChild(group('Uban pa (pili, papas)',['clrsel','clrall','cropsb']));
+ const g=aside.lastElementChild.lastElementChild;g.prepend($('sall').parentNode,$('selinfo'),$('msg'));g.style.display='block';
+ const q=$('q').closest('.bar');q.after(group('Filter',['fs','fy','fm','so','lreset']));
+ const up=group('Upload, backup ug online',['ladd','lbk','lrs','csync','cset']);$('lbulk').before(up);
 })();
 </script>
 </body>
