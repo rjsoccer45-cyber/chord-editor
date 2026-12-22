@@ -663,7 +663,7 @@ function delFail(uid,e){const m=(e&&e.message)||'error';
  if(!GH.t&&m.includes('403')){lsSet('jlf_del_pass','');delMark(uid,'');cst('\u2601 Sayop ang password. Mobalik ang file inig sync; papasa usab.')}
  else cst('\u2601 Wala pa mapapas online, sulayan usab inig sync: '+m)}
 const dbDel=async id=>{const r=await dbGet(id);if(!r)return true;
- if(ON&&!GH.t&&(r.cl||r.fp)&&!lsGet('jlf_del_pass')){const p=(prompt('Password sa pagpapas:')||'').trim();if(!p)return false;lsSet('jlf_del_pass',p)}
+ if(ON&&!GH.t&&(r.cl||r.fp)){const p=(prompt('Password sa pagpapas:')||'').trim();if(!p)return false;lsSet('jlf_del_pass',p)}
  if(r.uid)PEND.delete(r.uid);
  const online=ON&&r.uid,fp=r.fp||'library/files/'+r.uid+'.'+r.type;
  if(online)delMark(r.uid,fp);
