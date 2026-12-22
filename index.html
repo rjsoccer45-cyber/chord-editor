@@ -592,6 +592,7 @@ const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const cst=t=>{const n=document.getElementById('cstat');if(n)n.textContent=t};
 const syncQ=fn=>{const p=SYNCQ.then(fn);SYNCQ=p.catch(()=>{});return p};
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const PROXY=''; // ibutang dinhi ang URL sa Worker, walay / sa katapusan
 function loadCfg(){
  GH.t=lsGet('jlf_gh_token');GH.o=lsGet('jlf_gh_owner');GH.r=lsGet('jlf_gh_repo');
  if(!GH.o||!GH.r){const h=location.hostname;if(/\.github\.io$/i.test(h)){GH.o=h.split('.')[0];GH.r=(location.pathname.split('/')[1]||'').replace(/\.html?$/i,'')||GH.o+'.github.io'}}
@@ -601,7 +602,7 @@ const u8b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.a
 const b64u8=b=>{const bin=atob(b.replace(/\s/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
 function gh(path,o){o=o||{};
  const h={Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'};if(GH.t)h.Authorization='Bearer '+GH.t;if(o.body)h['Content-Type']='application/json';
- return fetch('https://api.github.com/repos/'+GH.o+'/'+GH.r+'/contents/'+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'})}
+ return fetch((!GH.t&&PROXY?PROXY+'/':'https://api.github.com/repos/'+GH.o+'/'+GH.r+'/contents/')+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'})}
 async function readIndex(strict){
  let r=null;try{r=await gh('library/index.json')}catch(e){}
  if(r&&r.status===404)return{list:[],sha:null,fresh:true};
@@ -639,7 +640,7 @@ function schedFlush(){clearTimeout(FT);if(HOLD>0)return;FT=setTimeout(flushPush,
 function flushPush(){
  if(!PEND.size)return Promise.resolve();const recs=[...PEND.values()];PEND.clear();
  return syncQ(async()=>{
-  if(!GH.t)throw new Error('NOTOKEN');
+  if(!GH.t&&!PROXY)throw new Error('NOTOKEN');
   let n=0;
   for(const r of recs){
    if(!r.fp||r.asz!==r.blob.size){n++;cst('\u2601 Ginaupload online\u2026 '+n+' ka file');
@@ -659,7 +660,7 @@ function reconcile(getRes){return syncQ(async()=>{
  const res=await getRes(); // gibasa sulod sa queue: dili na daan/stale human ma-upload ang bag-ong file
  const R=new Map(res.list.filter(d=>d&&d.uid).map(d=>[d.uid,d]));
  const L=await dbAll(),byUid=new Map(L.filter(x=>x.uid).map(x=>[x.uid,x]));let changed=false,fails=0,pend=0,lastErr='';
- const canPush=GH.t&&res.fresh;
+ const canPush=(GH.t||PROXY)&&res.fresh;
  for(const[uid,d]of R){const l=byUid.get(uid);
   try{
    if(!l){
