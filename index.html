@@ -691,6 +691,7 @@ function cloudStart(){
  loadCfg();
  const $$=id=>document.getElementById(id),P=$$('cpanel');
  $$('csync').onclick=syncNow;
+ if(location.hash!=='#setup')$$('cset').style.display='none'; // setup: ablihi ang link nga naay #setup
  $$('cset').onclick=()=>{P.hidden=!P.hidden;$$('ctok').value='';$$('cown').value=GH.o;$$('crepo').value=GH.r};
  $$('cok').onclick=async()=>{
   const o=$$('cown').value.trim(),r=$$('crepo').value.trim(),t=$$('ctok').value.trim()||GH.t;
