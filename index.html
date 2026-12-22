@@ -89,6 +89,14 @@ main[hidden]{display:none}
  .sg{flex-wrap:wrap}.sg .btn{flex:1 1 100%;min-height:44px}
  .ri{grid-template-columns:1fr}.ri input{min-height:44px;font-size:16px}
 }
+#pvw{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--bg)}
+.pvh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:2px solid var(--red)}
+.pvh .btn{min-height:44px}.pvh b{min-width:0;overflow-wrap:anywhere}.pva{display:flex;gap:6px;flex:0 0 auto}
+#shb{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:110;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--red);border-radius:12px;padding:10px}
+#shb span{flex:1 1 200px;overflow-wrap:anywhere}#shb .btn{min-height:44px}
+.pvb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(20px + env(safe-area-inset-bottom,0px))}
+.pvb canvas{display:block;width:100%;max-width:800px;height:auto;margin:0 auto 10px;background:#fff}
+.pvd{max-width:800px;margin:auto;background:#fff;color:#222;padding:14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}
 @media print{#tabs,#viewLib,header,aside,.bar,.cap,#ed,#msg,footer{display:none!important}main{display:block;padding:0}.card,.split{border:0;padding:0;display:block}#pv{border:0;min-height:0}}
 </style>
 </head>
@@ -272,7 +280,20 @@ let DL=null;
 const fname=ext=>(($('title').value||'chords').replace(/[^\w\s\-.()]/g,'').trim()||'chords')+'.'+ext;
 function body(t){const L=t.split('\n'),tt=$('title').value.trim();if(tt&&L[0].trim().toLowerCase()===tt.toLowerCase()){L.shift();while(L[0]==='')L.shift()}return L}
 function say(t){$('st').textContent=t;$('st').className='on'}
+// ---- iPhone / iPad: Share sheet imbes mapunta sa Downloads ----
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function iosFile(name,blob){try{const f=new File([blob],name,{type:blob.type||'application/octet-stream'});return IOS&&navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}}
+function shareBar(f){
+ let o=document.getElementById('shb');if(o)o.remove();
+ o=document.createElement('div');o.id='shb';o.innerHTML='<span></span><button class="btn">\u2B07 I-save / I-share</button><button class="btn alt">\u2715</button>';
+ o.querySelector('span').textContent='Andam na: '+f.name+'. I-tap ang I-save, unya pilia ang "Save to Files" o Messenger.';
+ const[ok,no]=o.querySelectorAll('button');no.onclick=()=>o.remove();
+ ok.onclick=()=>navigator.share({files:[f]}).then(()=>o.remove()).catch(()=>{});
+ document.body.appendChild(o)}
+function iosShare(f){navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')shareBar(f)})}
 async function saveFile(name,data){say('Gihimo ang '+name+'…');
+ const sf=iosFile(name,data instanceof Blob?data:new Blob([data],{type:'text/plain'}));
+ if(sf){shareBar(sf);say('Andam na ang '+name+'.');return}
  if(!DL){try{const bl=data instanceof Blob?data:new Blob([data],{type:'text/plain;charset=utf-8'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say('Na-export: '+name+'. Susiha ang Downloads folder.')}catch(e){say('Dili ma-save: '+e.message+'. Pwede ra nimo i-Copy ang text.')}return}
  try{await DL.save({filename:name,data});say('Na-export: '+name+'. Susiha ang Downloads folder.')}catch(e){const c=(e&&e.code)||'error';say(c==='declined'?'Gikansela ang pag-save.':'Wala ma-save ('+c+'): '+((e&&e.message)||''))}}
 const xe=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -745,7 +766,7 @@ function recHTML(o,q){
  return '<div class="rec" data-id="'+r.id+'"><div class="ric">'+(r.type==='pdf'?'PDF':'DOC')+'</div><div class="rb"><div class="rt">'+esc(r.title||r.name)+'</div>'
   +'<div class="rm"><span class="chip">\uD83D\uDCC5 '+esc(longDate(r.date))+'</span>'+(r.singer?'<span class="chip">\uD83C\uDFA4 '+esc(r.singer)+'</span>':'')+(S.length?'<span class="chip">'+S.length+' ka kanta</span>':'')+'</div>'
   +'<div class="rf">'+esc(r.name)+' \u00b7 '+kb(r.size||0)+'</div></div>'
-  +'<div class="ra"><button class="btn alt sm" data-act="dl">I-download</button>'+(S.length?'<button class="btn alt sm" data-act="oa">Ablihi tanan</button>':'')+'<button class="btn alt sm" data-act="ei">I-edit ang info</button><button class="btn alt sm" data-act="rm">Papas</button></div>'
+  +'<div class="ra"><button class="btn sm" data-act="pv">\uD83D\uDC41 Tan-awon</button><button class="btn alt sm" data-act="dl">I-download</button>'+(S.length?'<button class="btn alt sm" data-act="oa">Ablihi tanan</button>':'')+'<button class="btn alt sm" data-act="ei">I-edit ang info</button><button class="btn alt sm" data-act="rm">Papas</button></div>'
   +(S.length?'<div class="sgs">'+o.ss.map(i=>songHTML(r,i,q)).join('')+'</div>':'')+'</div>'}
 function render(){
  stats();updBulk();const L=results(),q=toks(),so=$('so').value;
@@ -796,11 +817,11 @@ async function saveStage(){
 
 // ---- Backup / Restore ----
 const toData=b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});
-function dlBlob(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function dlBlob(name,blob){const f=iosFile(name,blob);if(f){iosShare(f);return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 async function backup(){
  if(!DB.length){say('Walay ma-backup; wala pay file sa Dashboard.');return}
  say('Naghimo og backup…');const out=[];for(const r of DB){const{blob,...rest}=r;out.push({...rest,data:await toData(blob)})}
- dlBlob('JLF-Dashboard-Backup-'+isoOf(new Date())+'.json',new Blob([JSON.stringify({v:2,files:out})],{type:'application/json'}));say('Na-download ang backup ('+out.length+' ka file).')}
+ dlBlob('JLF-Dashboard-Backup-'+isoOf(new Date())+'.json',new Blob([JSON.stringify({v:2,files:out})],{type:'application/json'}));say('Andam ang backup ('+out.length+' ka file).')}
 async function restore(f){
  try{const j=JSON.parse(await f.text());let n=0;
   for(const it of (j.files||[])){const{data,id,...rest}=it;if(!data)continue;
@@ -840,9 +861,49 @@ $('lstage').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(b.dataset.act==='rs'){STAGE.splice(+b.closest('.stg').dataset.i,1);renderStage()}});
 $('lres').addEventListener('click',e=>{const b=e.target.closest('.yh');if(!b)return;const y=+b.dataset.y;YO.has(y)?YO.delete(y):YO.add(y);render()});
 $('lres').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.target.checked?SEL.add(k):SEL.delete(k);updBulk()});
+// ---- Preview sulod sa app (dili na kinahanglan i-download) ----
+let PVN=0;
+function closePreview(){PVN++;const o=document.getElementById('pvw');if(o)o.remove();document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()});
+async function preview(r){
+ closePreview();const n=PVN,o=document.createElement('div');o.id='pvw';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.innerHTML='<div class="pvh"><b></b><span class="pva"><button class="btn alt sm">\u2B07 Download</button><button class="btn sm">\u2715 Sirado</button></span></div><div class="pvb"><p>Ginaablihan\u2026</p></div>';
+ o.querySelector('b').textContent=r.title||r.name;const[dn,cl]=o.querySelectorAll('button');cl.onclick=closePreview;
+ dn.onclick=()=>{if(r.blob)dlBlob(r.name,r.blob)};
+ document.body.appendChild(o);document.body.style.overflow='hidden';
+ const box=o.querySelector('.pvb');
+ try{
+  if(!r.blob)throw new Error('wala pa na-sync ang file');
+  await LIBS_READY;const data=await r.blob.arrayBuffer();
+  if(r.type==='pdf'){
+   if(!window.pdfjsLib)throw new Error('pag-online kausa aron ma-load ang PDF viewer');
+   if(!pdfjsLib.GlobalWorkerOptions.workerSrc)pdfjsLib.GlobalWorkerOptions.workerSrc=WORKER;
+   const doc=await pdfjsLib.getDocument({data}).promise;box.textContent='';
+   for(let i=1;i<=doc.numPages&&n===PVN;i++){
+    const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.8}),c=document.createElement('canvas');
+    c.width=vp.width;c.height=vp.height;box.appendChild(c);
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+  }else{
+   if(!window.JSZip)throw new Error('pag-online kausa aron ma-load ang Word viewer');
+   const z=await JSZip.loadAsync(data),x=new DOMParser().parseFromString(await z.file('word/document.xml').async('string'),'application/xml');
+   const page=document.createElement('div');page.className='pvd';
+   for(const p of x.getElementsByTagName('w:p')){
+    const d=document.createElement('div');
+    for(const run of p.getElementsByTagName('w:r')){
+     const sp=document.createElement('span'),has=t=>run.getElementsByTagName(t)[0];
+     for(const k of run.children){if(k.nodeName==='w:t')sp.textContent+=k.textContent;else if(k.nodeName==='w:tab')sp.textContent+='\t';else if(k.nodeName==='w:br')sp.textContent+='\n'}
+     if(has('w:b'))sp.style.fontWeight='700';
+     const col=has('w:color');if(col&&/^[0-9a-f]{6}$/i.test(col.getAttribute('w:val')))sp.style.color='#'+col.getAttribute('w:val');
+     if(has('w:shd'))sp.style.background='#fdf3a8';
+     d.appendChild(sp)}
+    if(!d.textContent)d.textContent='\u00a0';page.appendChild(d)}
+   box.textContent='';box.appendChild(page)}
+ }catch(e){box.textContent='Dili ma-preview: '+e.message}
+}
 $('lres').addEventListener('click',async e=>{const b=e.target.closest('button'),box=e.target.closest('.rec');if(!b||!box)return;
  const id=+box.dataset.id,r=DB.find(x=>x.id===id);if(!r)return;const a=b.dataset.act;
- if(a==='dl')dlBlob(r.name,r.blob);
+ if(a==='pv')preview(r);
+ else if(a==='dl')dlBlob(r.name,r.blob);
  else if(a==='so'){const s=r.songs[+b.dataset.i];if(s)openSongs([s])}
  else if(a==='oa')openSongs(r.songs||[]);
  else if(a==='ei'){editId=id;render()}
