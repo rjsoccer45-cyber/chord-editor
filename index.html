@@ -482,20 +482,51 @@ function updSel(){const n=songs.filter(s=>s.sel).length;$('selinfo').textContent
 $('sall').onclick=e=>{e.preventDefault();songs.forEach(s=>s.sel=!isEmpty(s));list()};
 $('snone').onclick=e=>{e.preventDefault();songs.forEach(s=>s.sel=false);list()};
 $('dl').onclick=()=>{const it=picked();saveFile(outName(it,'txt'),it.map(s=>s.title+'\n'+metaLine()+'\n\n'+s.L.join('\n')).join('\n\n\n'))};
+// I-wrap ang taas nga linya; ang chord ug lyrics dungan putlon aron magtugma gihapon
+function pdfWrap(a,b,cols){const out=[];
+ const ok=(t,i)=>i>=t.length||t[i]===' '||t[i-1]===' ';
+ while(Math.max(a.length,b.length)>cols){let cut=0;
+  for(let i=cols;i>cols*.4&&!cut;i--)if(ok(a,i)&&ok(b,i))cut=i;
+  cut=cut||cols;
+  out.push([a.slice(0,cut).trimEnd(),b.slice(0,cut).trimEnd()]);
+  a=a.slice(cut);b=b.slice(cut);
+  const lead=t=>t.trim()?t.length-t.trimStart().length:Infinity,n=Math.min(lead(a),lead(b));
+  if(n<Infinity){a=a.slice(n);b=b.slice(n)}else{a=b=''}}
+ if(a.trim()||b.trim()||!out.length)out.push([a,b]);
+ return out}
+// Pangitaon ang pinakadako nga font nga mosulod sa usa ka page (1 o 2 ka column)
+function pdfFit(L,width,top,bottom,M){
+ const mx=Math.max(1,...L.map(l=>l.length));
+ const place=(fs,nc)=>{const lh=fs*1.3,cw=(width-18*(nc-1))/nc,G=pdfGroups(L,Math.floor(cw/(0.6*fs))),pos=[];let c=0,p=0,y=top;
+  G.forEach((g,k)=>{const blank=g.length===1&&!g[0].trim(),need=g.length+(g.length===1&&lab(g[0])&&G[k+1]?G[k+1].length:0);
+   if(y+(need-1)*lh>bottom){if(++c===nc){c=0;p++}y=p?M+fs:top}
+   if(blank&&(y===top||y===M+fs))return;
+   g.forEach(l=>{pos.push({l,c,p,y});y+=lh})});
+  return {fs,lh,cw,pos,pages:p+1}};
+ for(let fs=22;fs>=5;fs-=.5){const one=place(fs,1);if(one.pages===1)return one;
+  if(mx*0.6*fs<=(width-18)/2){const two=place(fs,2);if(two.pages===1)return two}}
+ return place(5,1)}
+function pdfGroups(L,cols){const G=[];
+ for(let i=0;i<L.length;i++){const a=L[i],n=L[i+1];
+  const pair=isChordLine(a)&&n!==undefined&&n.trim()&&!isChordLine(n)&&!lab(n);
+  pdfWrap(a,pair?n:'',cols).forEach(([x,y])=>G.push(pair?[x,y].filter(t=>t.trim()):[x]));
+  if(pair)i++}
+ return G}
 $('xp').onclick=async()=>{const it=picked();say('Naghimo og PDF\u2026');try{await LIBS_READY;if(!window.jspdf)throw new Error('wala pa ma-load ang PDF library; pag-online kausa aron ma-save sa browser');
- const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:[612,1008]}),W=612,H=1008,M=40;
+ const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:[612,1008]}),W=612,H=1008,M=28;
  it.forEach((s,i)=>{if(i)doc.addPage();const L=s.L;
-  const mx=Math.max(20,...L.map(l=>l.length));const fs=Math.max(5,Math.min(13,(W-2*M)/(0.6*mx),(H-M-120-30)/(L.length*1.5))),lh=fs*1.5;
+  // Usa ka page matag kanta, sa pinakadako nga font nga maigo (hangtod 22pt)
+  const {fs,lh,cw,pos}=pdfFit(L,W-2*M,M+104,H-M-24,M);
   doc.addImage('data:image/jpeg;base64,'+logoB64(),'JPEG',M,M-8,48,48);
   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(198,40,40);doc.text('Jesus\u2019 Love Fellowship',M+58,M+14);
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(120);doc.text('Chord Chart',M+58,M+28);doc.text(metaLine(),W-M,M+28,{align:'right'});
   doc.setDrawColor(198,40,40);doc.setLineWidth(1.2);doc.line(M,M+46,W-M,M+46);
   let y=M+74;doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(30);doc.text(s.title,M,y);y+=lh*1.6;
-  for(const l of L){if(y>H-M-24){doc.addPage();y=M}
-   if(lab(l)){doc.setFont('courier','bold');doc.setFontSize(fs);doc.setFillColor(253,243,168);doc.rect(M-2,y-fs,l.length*fs*0.6+4,fs*1.25,'F');doc.setTextColor(30)}
+  let pg=0;pos.forEach(({l,c,p,y})=>{while(pg<p){doc.addPage();pg++}const x=M+c*(cw+18);
+   if(lab(l)){doc.setFont('courier','bold');doc.setFontSize(fs);doc.setFillColor(253,243,168);doc.rect(x-2,y-fs,l.length*fs*0.6+4,fs*1.25,'F');doc.setTextColor(30)}
    else if(isChordLine(l)){doc.setFont('courier','bold');doc.setFontSize(fs);doc.setTextColor(198,40,40)}
    else{doc.setFont('courier','normal');doc.setFontSize(fs);doc.setTextColor(30)}
-   doc.text(l,M,y);y+=lh}});
+   doc.text(l,x,y)})});
  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(140);
   doc.text('Jesus\u2019 Love Fellowship Chord Editor and Translator \u00b7 Design by RJ Loloy \u00b7 '+exLong(),M,H-24);doc.text(p+' / '+n,W-M,H-24,{align:'right'})}
  await saveFile(outName(it,'pdf'),doc.output('blob'))}catch(e){say('Wala ma-himo ang PDF: '+e.message)}};
@@ -503,7 +534,7 @@ $('xw').onclick=async()=>{const it=picked();say('Naghimo og Word file\u2026');tr
  const run=(t,o,hp)=>'<w:r><w:rPr><w:rFonts w:ascii="'+(o.f||'Courier New')+'" w:hAnsi="'+(o.f||'Courier New')+'"/>'+(o.b?'<w:b/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+'<w:sz w:val="'+(o.s||hp)+'"/>'+(o.sh?'<w:shd w:val="clear" w:color="auto" w:fill="FDF3A8"/>':'')+'</w:rPr><w:t xml:space="preserve">'+xe(t)+'</w:t></w:r>';
  const para=(r,sp,ex)=>'<w:p><w:pPr><w:spacing w:before="0" w:after="'+(sp||0)+'" w:line="'+(ex||300)+'" w:lineRule="'+(ex?'exact':'auto')+'"/></w:pPr>'+r+'</w:p>';
  const E=640080,pic='<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+E+'" cy="'+E+'"/><wp:docPr id="1" name="logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+E+'" cy="'+E+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
- let x='';it.forEach((s,i)=>{const L=s.L,mx=Math.max(20,...L.map(l=>l.length)),fs=Math.max(5,Math.min(13,540/(0.6*mx),780/(L.length*1.45))),hp=Math.floor(fs*2),ln=Math.round(fs*1.45*20);
+ let x='';it.forEach((s,i)=>{const L=s.L,mx=Math.max(20,...L.map(l=>l.length)),fs=Math.max(5,Math.min(20,540/(0.6*mx),700/(L.length*1.45))),hp=Math.floor(fs*2),ln=Math.round(fs*1.45*20);
   if(i)x+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
   x+=para(pic+run('  Jesus\u2019 Love Fellowship \u2014 Chord Chart',{f:'Calibri',b:1,c:'C62828',s:26},hp),120);
   x+='<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="C62828"/></w:pBdr><w:spacing w:after="160"/></w:pPr></w:p>';
