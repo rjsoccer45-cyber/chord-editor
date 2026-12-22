@@ -90,8 +90,8 @@ main[hidden]{display:none}
  .ri{grid-template-columns:1fr}.ri input{min-height:44px;font-size:16px}
 }
 #pvw{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--bg)}
-.pvh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:2px solid var(--red)}
-.pvh .btn{min-height:44px}.pvh b{min-width:0;overflow-wrap:anywhere}.pva{display:flex;gap:6px;flex:0 0 auto}
+.pvh{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:2px solid var(--red)}
+.pvh .btn{min-height:44px}.pva{display:flex;gap:6px;flex:0 0 auto}
 #shb{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:110;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px solid var(--red);border-radius:12px;padding:10px}
 #shb span{flex:1 1 200px;overflow-wrap:anywhere}#shb .btn{min-height:44px}
 .pvb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(20px + env(safe-area-inset-bottom,0px))}
@@ -874,8 +874,8 @@ function closePreview(){PVN++;const o=document.getElementById('pvw');if(o)o.remo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()});
 async function preview(r){
  closePreview();const n=PVN,o=document.createElement('div');o.id='pvw';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
- o.innerHTML='<div class="pvh"><b></b><span class="pva"><button class="btn alt sm">\u2B07 Download</button><button class="btn sm">\u2715 Sirado</button></span></div><div class="pvb"><p>Ginaablihan\u2026</p></div>';
- o.querySelector('b').textContent=r.title||r.name;const[dn,cl]=o.querySelectorAll('button');cl.onclick=closePreview;
+ o.innerHTML='<div class="pvh"><span class="pva"><button class="btn alt sm">\u2B07 Download</button><button class="btn sm">\u2715 Sirado</button></span></div><div class="pvb"><p>Ginaablihan\u2026</p></div>';
+ o.setAttribute('aria-label','Preview');const[dn,cl]=o.querySelectorAll('button');cl.onclick=closePreview;
  dn.onclick=()=>{if(r.blob)dlBlob(r.name,r.blob)};
  document.body.appendChild(o);document.body.style.overflow='hidden';
  const box=o.querySelector('.pvb');
