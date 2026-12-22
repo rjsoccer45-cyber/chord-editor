@@ -838,20 +838,16 @@ async function saveExport(name,data){
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
  if(ready)await refresh()}
 const _sf=saveFile;
-// "edited N": parehas nga kanta = parehas nga ngalan; nausab = sunod nga numero
+// "edited N": matag export = bag-ong file; dili gyud sapawan ang daan
 async function editedName(name){
- const ext=name.slice(name.lastIndexOf('.')),strip=n=>n.replace(/\.(pdf|docx)$/i,'').replace(/ edited \d+$/,''),base=strip(name);
- const same=(await dbAll()).filter(r=>strip(r.name)===base);if(!same.length)return name;
- const src=songs.filter(x=>x.sel&&!isEmpty(x)),sig=l=>JSON.stringify((l||[]).map(x=>[x.title,x.text]));
- const now=sig(mkSongs((src.length?src:[cur]).map(x=>({title:x.title,text:transpose(x.text,x.shift||0)}))));
- const num=r=>+((r.name.match(/ edited (\d+)\.\w+$/)||[])[1]||0);
- const hit=same.filter(r=>sig(r.songs)===now).sort((a,b)=>num(b)-num(a))[0];
- const n=hit?num(hit):Math.max(...same.map(num))+1;
- return base+(n?' edited '+n:'')+ext}
+ const ext=name.slice(name.lastIndexOf('.')),base=name.slice(0,-ext.length);
+ const nums=(await dbAll()).filter(r=>r.name.endsWith(ext)).map(r=>{const n=r.name.slice(0,-ext.length);if(n===base)return 0;
+  const m=n.startsWith(base+' edited ')&&n.slice(base.length+8).match(/^\d+$/);return m?+m[0]:-1}).filter(n=>n>=0);
+ return nums.length?base+' edited '+(Math.max(...nums)+1)+ext:name}
 window.saveFile=async function(name,data){
  if(kindOf(name)){try{name=await editedName(name)}catch(e){}}
  await _sf(name,data);
- try{if($('exsave')&&$('exsave').checked&&data instanceof Blob&&kindOf(name)){await saveExport(name,data);say($('st').textContent+' \u00b7 Na-save usab sa Dashboard \u2713')}}catch(e){say($('st').textContent+' \u00b7 (Wala ma-save sa Dashboard: '+e.message+')')}};
+ try{if($('exsave')&&$('exsave').checked&&data instanceof Blob&&kindOf(name)){await saveExport(name,data);say($('st').textContent+' \u00b7 Na-save sa Dashboard: '+name+' \u2713')}}catch(e){say($('st').textContent+' \u00b7 (Wala ma-save sa Dashboard: '+e.message+')')}};
 
 // ---- Events ----
 function view(v){$('viewEd').hidden=v!=='ed';$('viewLib').hidden=v!=='lib';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='lib')refresh().catch(e=>say('Dili ma-abli ang Dashboard: '+e.message));window.scrollTo(0,0)}
