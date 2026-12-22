@@ -602,6 +602,7 @@ const u8b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.a
 const b64u8=b=>{const bin=atob(b.replace(/\s/g,'')),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
 function gh(path,o){o=o||{};
  const h={Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'};if(GH.t)h.Authorization='Bearer '+GH.t;if(o.body)h['Content-Type']='application/json';
+ if(!GH.t&&PROXY&&lsGet('jlf_del_pass'))h['X-Del-Pass']=encodeURIComponent(lsGet('jlf_del_pass'));
  return fetch((!GH.t&&PROXY?PROXY+'/':'https://api.github.com/repos/'+GH.o+'/'+GH.r+'/contents/')+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'})}
 async function readIndex(strict){
  let r=null;try{r=await gh('library/index.json')}catch(e){}
@@ -654,13 +655,28 @@ const dbPut=async r=>{
  const id=await dbRaw(r);
  if(ON)queuePush({...r,id});
  return id};
-const dbDel=async id=>{const r=await dbGet(id);await dbDelRaw(id);
- if(ON&&r&&r.uid&&r.cl)syncQ(async()=>{if(!GH.t)throw new Error('NOTOKEN');await updIndex(l=>l.filter(x=>x.uid!==r.uid));if(r.fp)await delBlob(r.fp)}).catch(e=>cst(e&&e.message==='NOTOKEN'?'\u2601 Napapas sa device ra; kinahanglan ang token sa laptop aron mapapas online.':'\u2601 Wala mapapas online: '+((e&&e.message)||'error')))};
+// listahan sa gipapas nga wala pa makumpirma online
+const delList=()=>{try{return JSON.parse(lsGet('jlf_del')||'{}')}catch(e){return {}}};
+const delMark=(uid,fp)=>{const m=delList();if(fp)m[uid]=fp;else delete m[uid];lsSet('jlf_del',Object.keys(m).length?JSON.stringify(m):'')};
+async function remoteDel(uid,fp){await updIndex(l=>l.filter(x=>x.uid!==uid));await delBlob(fp);delMark(uid,'')}
+function delFail(uid,e){const m=(e&&e.message)||'error';
+ if(!GH.t&&m.includes('403')){lsSet('jlf_del_pass','');delMark(uid,'');cst('\u2601 Sayop ang password. Mobalik ang file inig sync; papasa usab.')}
+ else cst('\u2601 Wala pa mapapas online, sulayan usab inig sync: '+m)}
+const dbDel=async id=>{const r=await dbGet(id);if(!r)return true;
+ if(ON&&!GH.t&&(r.cl||r.fp)&&!lsGet('jlf_del_pass')){const p=(prompt('Password sa pagpapas:')||'').trim();if(!p)return false;lsSet('jlf_del_pass',p)}
+ if(r.uid)PEND.delete(r.uid);
+ const online=ON&&r.uid,fp=r.fp||'library/files/'+r.uid+'.'+r.type;
+ if(online)delMark(r.uid,fp);
+ await dbDelRaw(id);
+ if(online)syncQ(()=>remoteDel(r.uid,fp)).catch(e=>delFail(r.uid,e));
+ return true};
 function reconcile(getRes){return syncQ(async()=>{
  const res=await getRes(); // gibasa sulod sa queue: dili na daan/stale human ma-upload ang bag-ong file
  const R=new Map(res.list.filter(d=>d&&d.uid).map(d=>[d.uid,d]));
  const L=await dbAll(),byUid=new Map(L.filter(x=>x.uid).map(x=>[x.uid,x]));let changed=false,fails=0,pend=0,lastErr='';
  const canPush=(GH.t||PROXY)&&res.fresh;
+ for(const[uid,fp]of Object.entries(delList())){R.delete(uid); // ayaw i-download balik ang gipapas
+  if(res.fresh)try{await remoteDel(uid,fp)}catch(e){fails++;lastErr=e&&e.message||'';delFail(uid,e)}}
  for(const[uid,d]of R){const l=byUid.get(uid);
   try{
    if(!l){
@@ -942,7 +958,7 @@ $('lres').addEventListener('click',async e=>{const b=e.target.closest('button'),
  else if(a==='ei'){editId=id;render()}
  else if(a==='cx'){editId=null;render()}
  else if(a==='sv'){const g=f=>box.querySelector('[data-f="'+f+'"]').value;const date=g('date');await dbPut({...r,title:g('title').trim()||r.name,singer:g('singer').trim(),date,...ym(date)});editId=null;await refresh()}
- else if(a==='rm'){if(b.dataset.arm){await dbDel(id);[...SEL].forEach(k=>{if(k.startsWith(id+':'))SEL.delete(k)});await refresh();say('Napapas na: '+r.name)}else{b.dataset.arm=1;b.textContent='Sigurado? I-click usab';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Papas'}},3500)}}});
+ else if(a==='rm'){if(b.dataset.arm){if(!await dbDel(id)){say('Wala mapapas.');return}[...SEL].forEach(k=>{if(k.startsWith(id+':'))SEL.delete(k)});await refresh();say('Napapas na: '+r.name)}else{b.dataset.arm=1;b.textContent='Sigurado? I-click usab';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Papas'}},3500)}}});
 $('fm').innerHTML='<option value="">Tanang bulan</option>'+MN.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
 dbAll().then(()=>refresh()).catch(()=>{});
 cloudStart();
