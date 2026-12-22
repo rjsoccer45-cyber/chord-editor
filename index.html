@@ -592,7 +592,7 @@ const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const cst=t=>{const n=document.getElementById('cstat');if(n)n.textContent=t};
 const syncQ=fn=>{const p=SYNCQ.then(fn);SYNCQ=p.catch(()=>{});return p};
 const lsGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
-const PROXY=''; // ibutang dinhi ang URL sa Worker, walay / sa katapusan
+const PROXY='https://jlf-sync.rjsoccer45.workers.dev'; // ibutang dinhi ang URL sa Worker, walay / sa katapusan
 function loadCfg(){
  GH.t=lsGet('jlf_gh_token');GH.o=lsGet('jlf_gh_owner');GH.r=lsGet('jlf_gh_repo');
  if(!GH.o||!GH.r){const h=location.hostname;if(/\.github\.io$/i.test(h)){GH.o=h.split('.')[0];GH.r=(location.pathname.split('/')[1]||'').replace(/\.html?$/i,'')||GH.o+'.github.io'}}
