@@ -1051,8 +1051,7 @@ cloudStart();
   q.onsuccess=function(){var g=q.result.transaction('files').objectStore('files').get(id);g.onsuccess=function(){done(g.result)}}}
  /* kuhaon daan ang link, aron makopya dayon inig click (kinahanglan ni sa iPhone) */
  var URLS={};
- var RECS={};
- function prime(id){getRec(id,function(r){if(r)RECS[id]=r;if(r&&r.fp)URLS[id]=(location.protocol==='file:'?'https://rjsoccer45-cyber.github.io/chord-editor/':location.href.split(/[?#]/)[0])+'?dl='+r.fp+'&n='+encodeURIComponent(r.name)})}
+ function prime(id){getRec(id,function(r){if(r&&r.fp)URLS[id]=(location.protocol==='file:'?'https://rjsoccer45-cyber.github.io/chord-editor/':location.href.split(/[?#]/)[0])+'?dl='+r.fp+'&n='+encodeURIComponent(r.name)})}
  var timer;
  function toast(msg,url){var o=document.getElementById('lk');if(o)o.remove();clearTimeout(timer);o=el('div',msg);o.id='lk';
   if(url){var i=el('input','');i.readOnly=true;i.value=url;o.appendChild(i)}
@@ -1069,19 +1068,6 @@ cloudStart();
   b.onclick=function(){copyLink(rid)};
   ra.insertBefore(b,ra.children[2]||null)})}
  new MutationObserver(links).observe(res,{childList:true,subtree:true});links();
- /* I-download sa Dashboard ug sa Tan-awon: download dayon; sa Messenger, ibalhin sa Chrome/Safari */
- document.addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('#lres [data-act="dl"], #pvw .pva button:first-child');if(!b)return;
-  var id=b.closest('#pvw')?pvId:+b.closest('.rec').getAttribute('data-id'),r=RECS[id],ua=navigator.userAgent;prime(id);
-  if(/FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua)){
-   e.preventDefault();e.stopPropagation();var url=URLS[id];
-   if(!url){toast('Wala pa ni ma-upload online. I-tap ang “I-sync karon”, unya sulayi usab.');return}
-   toast('Kung dili moabli, i-tap ang ⋯ unya “Open in browser”.',url);
-   location.href=/Android/i.test(ua)?url.replace(/^https:\/\//,'intent://')+'#Intent;scheme=https;package=com.android.chrome;end':'x-safari-'+url;return}
-  if(!r||!r.blob)return; /* wala pa ma-andam: daan nga paagi ang modagan */
-  e.preventDefault();e.stopPropagation();
-  var u=URL.createObjectURL(r.blob),l=el('a','');l.href=u;l.download=r.name;document.body.appendChild(l);l.click();l.remove();
-  setTimeout(function(){URL.revokeObjectURL(u)},60000);toast('Gi-download: '+r.name)},true);
  /* Link sulod sa Tan-awon, tupad sa Download ug Sirado */
  var pvId=0;
  res.addEventListener('click',function(e){var b=e.target.closest('[data-act="pv"]');if(b)pvId=+b.closest('.rec').getAttribute('data-id')},true);
@@ -1104,13 +1090,6 @@ cloudStart();
  o.appendChild(t);o.appendChild(a);document.body.appendChild(o);
  fetch(f,{method:'HEAD',cache:'no-store'}).then(function(r){
   if(!r.ok){t.textContent='Wala pa andam ang file. Paghulat og 1–3 minutos, dayon i-refresh.';return}
-  var ua=navigator.userAgent;
-  if(/FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua)){
-   var droid=/Android/i.test(ua);a.removeAttribute('download');a.className='btn';a.style.color='';a.hidden=false;
-   a.href=droid?'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end':'x-safari-'+location.href;
-   a.textContent=droid?'Ablihi sa Chrome aron ma-download':'Ablihi sa Safari aron ma-download';
-   t.textContent=name+'. Kung dili moabli, i-tap ang ⋯ sa taas, unya “Open in browser”.';
-   if(droid)location.href=a.href;return}
   t.textContent='Gi-download: '+name;a.click();setTimeout(function(){a.hidden=false},5000)},function(){t.textContent='Walay internet. I-refresh inig online na.'})
 })();
 </script>
