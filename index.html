@@ -1090,6 +1090,13 @@ cloudStart();
  o.appendChild(t);o.appendChild(a);document.body.appendChild(o);
  fetch(f,{method:'HEAD',cache:'no-store'}).then(function(r){
   if(!r.ok){t.textContent='Wala pa andam ang file. Paghulat og 1–3 minutos, dayon i-refresh.';return}
+  var ua=navigator.userAgent;
+  if(/FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua)){
+   var droid=/Android/i.test(ua);a.removeAttribute('download');a.className='btn';a.style.color='';a.hidden=false;
+   a.href=droid?'intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end':'x-safari-'+location.href;
+   a.textContent=droid?'Ablihi sa Chrome aron ma-download':'Ablihi sa Safari aron ma-download';
+   t.textContent=name+'. Kung dili moabli, i-tap ang ⋯ sa taas, unya “Open in browser”.';
+   if(droid)location.href=a.href;return}
   t.textContent='Gi-download: '+name;a.click();setTimeout(function(){a.hidden=false},5000)},function(){t.textContent='Walay internet. I-refresh inig online na.'})
 })();
 </script>
