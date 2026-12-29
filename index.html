@@ -1011,5 +1011,74 @@ cloudStart();
  const up=group('Upload, backup ug online',['ladd','lbk','lrs','csync','cset']);$('lbulk').before(up);
 })();
 </script>
+<!-- ===== DUGANG: share link sa Dashboard + pagbalhin sa han-ay sa kanta (walay gi-usab sa daan nga code) ===== -->
+<style>
+#list li{cursor:grab}#list li span{min-width:0;overflow-wrap:anywhere}
+#list li .grip{flex:0 0 auto;padding:4px 8px;color:var(--mut);font-size:20px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none}
+#list li.dragging{outline:2px dashed var(--red);opacity:.7;cursor:grabbing}
+#lk{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:120;max-width:560px;margin:auto;padding:12px;background:var(--card);color:var(--ink);border:2px solid var(--red);border-radius:12px}
+#lk input{width:100%;box-sizing:border-box;font-size:16px;margin:8px 0;padding:8px}
+#lk .btn{min-height:44px;margin:0 6px 6px 0}
+</style>
+<script>
+(function(){
+ var list_=document.getElementById('list'),res=document.getElementById('lres');
+ function el(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+
+ /* --- guyora (drag) ang titulo aron ibalhin --- */
+ var drag=null,y0=0,moved=false,block=0;
+ function mark(){Array.prototype.forEach.call(list_.children,function(li,i){
+  if(li.querySelector('.grip'))return;li._s=songs[i];var g=el('b','≡','grip');g.title='Guyora aron ibalhin';li.insertBefore(g,li.firstChild)})}
+ function start(e,y){var t=e.target,li=t.closest&&t.closest('#list li');if(!li||t.tagName==='INPUT'||t.tagName==='BUTTON')return;
+  if(e.type==='touchstart'&&t.className!=='grip')return;drag=li;y0=y;moved=false;if(e.type==='mousedown')e.preventDefault()}
+ function over(e,y){if(!drag)return;if(!moved&&Math.abs(y-y0)<6)return;moved=true;e.preventDefault();drag.classList.add('dragging');
+  var box=list_.getBoundingClientRect();if(y<box.top+24)list_.scrollTop-=12;if(y>box.bottom-24)list_.scrollTop+=12;
+  var next=null;Array.prototype.some.call(list_.children,function(li){if(li===drag)return false;var r=li.getBoundingClientRect();if(y<r.top+r.height/2){next=li;return true}return false});
+  if(drag.nextSibling!==next)list_.insertBefore(drag,next)}
+ function end(){if(!drag)return;drag.classList.remove('dragging');drag=null;if(!moved)return;block=Date.now();
+  save();songs=Array.prototype.map.call(list_.children,function(li){return li._s});list();save()}
+ list_.addEventListener('mousedown',function(e){if(e.button===0)start(e,e.clientY)});
+ document.addEventListener('mousemove',function(e){over(e,e.clientY)});
+ document.addEventListener('mouseup',end);
+ list_.addEventListener('touchstart',function(e){start(e,e.touches[0].clientY)},{passive:true});
+ document.addEventListener('touchmove',function(e){over(e,e.touches[0].clientY)},{passive:false});
+ document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+ list_.addEventListener('click',function(e){if(Date.now()-block<300){e.stopPropagation();e.preventDefault()}},true);
+ new MutationObserver(function(){if(!drag)mark()}).observe(list_,{childList:true});mark();
+
+ /* --- share link --- */
+ function getRec(id,done){var q=indexedDB.open('jlf_lib',1);
+  q.onsuccess=function(){var g=q.result.transaction('files').objectStore('files').get(id);g.onsuccess=function(){done(g.result)}}}
+ function copy(input,note){
+  function old(){input.focus();input.setSelectionRange(0,9999);note.textContent=document.execCommand('copy')?'Na-copy na ang link.':'I-hold ang link unya pilia ang Copy.'}
+  if(navigator.clipboard)navigator.clipboard.writeText(input.value).then(function(){note.textContent='Na-copy na ang link.'},old);else old()}
+ function panel(r){
+  var o=document.getElementById('lk');if(o)o.remove();o=el('div','');o.id='lk';
+  o.appendChild(el('b',r.title||r.name));
+  var note=el('div','','cap');
+  function btn(t,f,c){var b=el('button',t,c||'btn');b.type='button';b.onclick=f;return b}
+  if(!r.fp){note.textContent='Wala pa ni ma-upload online. I-tap ang “I-sync karon”, unya sulayi usab.';o.appendChild(note)}
+  else{
+   var url=new URL(r.fp,location.protocol==='file:'?'https://rjsoccer45-cyber.github.io/chord-editor/':location.href.split(/[?#]/)[0]).href,inp=el('input','');inp.readOnly=true;inp.value=url;
+   o.appendChild(inp);o.appendChild(btn('Copy link',function(){copy(inp,note)}));
+   if(navigator.share)o.appendChild(btn('I-share',function(){navigator.share({title:r.title||r.name,url:url}).catch(function(){})}));
+   o.appendChild(note);note.textContent='Gisusi ang link…';
+   fetch(url,{method:'HEAD',cache:'no-store'}).then(function(x){note.textContent=x.ok?'Andam na ang link.':'Dili pa maablihan. Paghulat og 1–3 minutos sa dili pa ipasa.'},function(){note.textContent='Dili masusi karon (offline).'})}
+  o.appendChild(btn('Sirado',function(){o.remove()},'btn alt'));document.body.appendChild(o)}
+ function links(){Array.prototype.forEach.call(res.querySelectorAll('.rec .ra'),function(ra){
+  if(ra.querySelector('.lkb'))return;var b=el('button','🔗 Link','btn alt sm lkb');b.type='button';
+  b.onclick=function(){getRec(+ra.closest('.rec').getAttribute('data-id'),function(r){if(r)panel(r)})};
+  ra.insertBefore(b,ra.children[2]||null)})}
+ new MutationObserver(links).observe(res,{childList:true,subtree:true});links();
+ /* Link sulod sa Tan-awon, tupad sa Download ug Sirado */
+ var pvId=0;
+ res.addEventListener('click',function(e){var b=e.target.closest('[data-act="pv"]');if(b)pvId=+b.closest('.rec').getAttribute('data-id')},true);
+ new MutationObserver(function(){var v=document.getElementById('pvw'),p=document.getElementById('lk');
+  if(!v){if(pvId&&p&&p._pv)p.remove();return}
+  if(v.querySelector('.lkb'))return;var a=v.querySelector('.pva'),id=pvId,b=el('button','🔗 Link','btn alt sm lkb');b.type='button';
+  b.onclick=function(){getRec(id,function(r){if(r){panel(r);document.getElementById('lk')._pv=1}})};
+  a.insertBefore(b,a.lastElementChild)}).observe(document.body,{childList:true});
+})();
+</script>
 </body>
 </html>
